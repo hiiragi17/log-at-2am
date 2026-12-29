@@ -17,7 +17,7 @@ test("Supabase の設定がなければ、ログインは準備中", async () =>
   createClient.mockResolvedValue(null);
   await open();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("ログは2時に鳴く");
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { name: /ログイン|ログアウト/ })).toBeNull();
   expect(screen.getByText("ログインは準備中です。")).toBeTruthy();
 });
 

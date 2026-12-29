@@ -16,3 +16,24 @@ body {
   font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
   line-height: 1.7;
 }
+
+a {
+  color: #ffb547;
+}
+
+button {
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffb547;
+  color: #231600;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+footer {
+  margin-top: 48px;
+  font-size: 13px;
+}

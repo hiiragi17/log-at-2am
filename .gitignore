@@ -1,0 +1,20 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+.DS_Store
+
+# 環境変数 (.env.example だけコミットする)
+.env
+.env.*
+!.env.example
+
+# 本物の夜の手がかり、正解、解説、会話はここに置く (コミットしない)
+/private/
+
+.claude/settings.local.json

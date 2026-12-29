@@ -12,12 +12,23 @@ export function NightScene() {
   const [t, setT] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      const timer = setTimeout(() => setT(STILL));
-      return () => clearTimeout(timer);
-    }
-    const timer = setInterval(() => setT((now) => (now + STEP) % LOOP), STEP * 1000);
-    return () => clearInterval(timer);
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let first: ReturnType<typeof setTimeout> | undefined;
+    // 表示している間に設定が変わっても合わせる
+    const apply = () => {
+      clearInterval(timer);
+      clearTimeout(first);
+      if (reduce?.matches) first = setTimeout(() => setT(STILL));
+      else timer = setInterval(() => setT((now) => (now + STEP) % LOOP), STEP * 1000);
+    };
+    apply();
+    reduce?.addEventListener("change", apply);
+    return () => {
+      reduce?.removeEventListener("change", apply);
+      clearInterval(timer);
+      clearTimeout(first);
+    };
   }, []);
 
   useEffect(() => {

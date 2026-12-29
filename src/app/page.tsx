@@ -1,3 +1,4 @@
+import { readClaims } from "@/lib/supabase/claims";
 import { createClient } from "@/lib/supabase/server";
 import { AuthPanel } from "./AuthPanel";
 
@@ -7,7 +8,7 @@ type Props = {
 
 export default async function Home({ searchParams }: Props) {
   const supabase = await createClient();
-  const claims = supabase ? (await supabase.auth.getClaims()).data?.claims : undefined;
+  const claims = supabase ? await readClaims(supabase) : undefined;
   const { login, logout } = await searchParams;
 
   return (

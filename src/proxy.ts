@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { readClaims } from "@/lib/supabase/claims";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 /** ログインの期限が切れる前に、Cookie のトークンを更新する。 */
@@ -19,7 +20,7 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getClaims();
+  await readClaims(supabase);
 
   return response;
 }

@@ -39,3 +39,9 @@ test("ログインに失敗したら知らせる", async () => {
   await open({ login: "failed" });
   expect(screen.getByRole("alert").textContent).toContain("ログインできませんでした");
 });
+
+test("サーバー側の失効に失敗しても、この端末はログアウトしたと知らせる", async () => {
+  createClient.mockResolvedValue(clientWith());
+  await open({ logout: "failed" });
+  expect(screen.getByRole("alert").textContent).toContain("この端末ではログアウトしました");
+});

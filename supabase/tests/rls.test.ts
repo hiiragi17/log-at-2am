@@ -7,6 +7,8 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 
 const me = "00000000-0000-0000-0000-00000000000a";
 const other = "00000000-0000-0000-0000-00000000000b";
+// ログインはしたが、まだ profiles の行がない人
+const newcomer = "00000000-0000-0000-0000-00000000000c";
 
 let db: PGlite;
 
@@ -18,7 +20,7 @@ beforeAll(async () => {
   }
   // 中身は作り物
   await db.exec(`
-    insert into auth.users values ('${me}'), ('${other}');
+    insert into auth.users values ('${me}'), ('${other}'), ('${newcomer}');
     insert into public.profiles (user_id, name) values ('${me}', 'わたし'), ('${other}', 'ほかの人');
     insert into public.progress (user_id, night, best_score) values ('${me}', 1, 10), ('${other}', 1, 90);
     insert into public.night_answers (night, content) values (1, '{"cause": "見本"}');
@@ -57,6 +59,13 @@ describe("ログインした人", () => {
     await db.query(`insert into public.progress (user_id, night) values ('${me}', 2)`);
   });
 
+  test("自分の行は消せる", async () => {
+    for (const table of ["profiles", "progress"]) {
+      const deleted = await db.query(`delete from public.${table} where user_id = '${me}'`);
+      expect(deleted.affectedRows).toBe(1);
+    }
+  });
+
   test("他の人の行は、書き換えも削除もできない", async () => {
     for (const table of ["profiles", "progress"]) {
       const updated = await db.query(`update public.${table} set updated_at = now() where user_id = '${other}'`);
@@ -65,16 +74,18 @@ describe("ログインした人", () => {
     }
   });
 
-  test("他の人の行は作れない", async () => {
-    await expect(db.query(`insert into public.progress (user_id, night) values ('${other}', 2)`)).rejects.toThrow(
-      /row-level security/,
-    );
+  test.each([
+    ["profiles", `(user_id, name) values ('${newcomer}', '見本')`],
+    ["progress", `(user_id, night) values ('${other}', 2)`],
+  ])("%s に他の人の行は作れない", async (table, values) => {
+    await expect(db.query(`insert into public.${table} ${values}`)).rejects.toThrow(/row-level security/);
   });
 
-  test("自分の行を他の人のものにできない", async () => {
-    await expect(db.query(`update public.progress set user_id = '${other}', night = 3`)).rejects.toThrow(
-      /row-level security/,
-    );
+  test.each([
+    ["profiles", `user_id = '${newcomer}'`],
+    ["progress", `user_id = '${other}', night = 3`],
+  ])("%s の自分の行を他の人のものにできない", async (table, set) => {
+    await expect(db.query(`update public.${table} set ${set}`)).rejects.toThrow(/row-level security/);
   });
 
   test("正解のテーブルは読めない", async () => {

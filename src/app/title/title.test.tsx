@@ -1,58 +1,43 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { Intro, INTRO_MS } from "./Intro";
-import { markSeenScript, SEEN } from "./intro-seen";
+import { NightScene } from "./NightScene";
+import { logAt, LOOP, STILL } from "./scene";
 import { TitleMenu } from "./TitleMenu";
 
 beforeEach(() => {
-  sessionStorage.clear();
   vi.useFakeTimers();
+  // jsdom は canvas を描けない
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 });
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
-const intro = () => screen.queryByRole("button", { name: /タップで飛ばす/ });
+const wait = (seconds: number) => act(() => void vi.advanceTimersByTime(seconds * 1000));
 
-test("ログは数秒で消え、同じタブでは二度と出ない", () => {
-  render(<Intro />);
-  expect(intro()).toBeTruthy();
-  act(() => void vi.advanceTimersByTime(INTRO_MS));
-  expect(intro()).toBeNull();
-
-  cleanup();
-  render(<Intro />);
-  expect(intro()).toBeNull();
+test("ログは直近の3行だけを出す", () => {
+  expect(logAt(0)).toEqual([]);
+  expect(logAt(LOOP - 0.1).map((line) => line.text.slice(0, 8))).toEqual(["02:00:00", "02:00:03", "02:00:09"]);
 });
 
-test("タップで飛ばせる", () => {
-  render(<Intro />);
-  fireEvent.click(intro()!);
-  expect(intro()).toBeNull();
+test("時間が進むとログが流れる", () => {
+  render(<NightScene />);
+  expect(screen.queryByText(/door: open/)).toBeNull();
+  wait(4);
+  expect(screen.getByText(/door: open/)).toBeTruthy();
 });
 
-test("Tab で裏の画面へ移ると終わる", () => {
-  render(
-    <>
-      <Intro />
-      <TitleMenu />
-    </>,
-  );
-  fireEvent.blur(intro()!);
-  expect(intro()).toBeTruthy(); // 別のアプリへ移っただけなら続ける
-  act(() => screen.getByRole("button", { name: "はじめから" }).focus());
-  expect(intro()).toBeNull();
-});
-
-test("見たタブでは、hydration の前に隠すための印が付く", () => {
-  const marked = () => document.documentElement.hasAttribute("data-intro-seen");
-  new Function(markSeenScript)();
-  expect(marked()).toBe(false);
-  sessionStorage.setItem(SEEN, "1");
-  new Function(markSeenScript)();
-  expect(marked()).toBe(true);
-  document.documentElement.removeAttribute("data-intro-seen");
+test("動きを減らす設定では、1枚の絵で止まる", () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  render(<NightScene />);
+  wait(0.1);
+  const shown = () => logAt(STILL).every((line) => screen.queryByText((_, el) => el?.textContent === line.text));
+  expect(shown()).toBe(true);
+  wait(5);
+  expect(shown()).toBe(true);
 });
 
 test("当直の画面ができるまで、ボタンは準備中と知らせる", () => {

@@ -1,8 +1,7 @@
 import { readClaims } from "@/lib/supabase/claims";
 import { createClient } from "@/lib/supabase/server";
 import { AuthPanel } from "./AuthPanel";
-import { Intro } from "./title/Intro";
-import { ServerRoom } from "./title/ServerRoom";
+import { NightScene } from "./title/NightScene";
 import styles from "./title/title.module.css";
 import { TitleMenu } from "./title/TitleMenu";
 
@@ -17,17 +16,11 @@ export default async function Home({ searchParams }: Props) {
 
   return (
     <main className={styles.title}>
-      <Intro />
-      {/* JavaScript が動かない時は、演出を出さない */}
-      <noscript>
-        <style>{"[data-intro]{display:none!important}"}</style>
-      </noscript>
       <h1 className={styles.logo}>
         <span>ログは</span>
         <span>2時に鳴く</span>
       </h1>
-      <ServerRoom />
-      <p className={styles.clock}>2:00</p>
+      <NightScene />
       <TitleMenu />
       <AuthPanel
         state={supabase ? { email: claims?.email ?? null } : null}

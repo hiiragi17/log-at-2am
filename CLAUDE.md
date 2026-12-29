@@ -21,7 +21,7 @@ Next.js (App Router) と TypeScript、pnpm、ESLint、Vitest、Playwright。絵�
 | `pnpm dev` | 開発サーバー |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | 型チェック |
-| `pnpm test` | Vitest (`src/**/*.test.{ts,tsx}`) |
+| `pnpm test` | Vitest (`src/**/*.test.{ts,tsx}` と `supabase/tests/`) |
 | `pnpm build` | 本番ビルド |
 | `pnpm test:e2e` | Playwright (`e2e/`)。初回は `pnpm exec playwright install chromium`。CI では回さない |
 

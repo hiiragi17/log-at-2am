@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { SEEN } from "./intro-seen";
 import styles from "./title.module.css";
 
 /* 中身は当たりさわりのないログだけにする */
@@ -11,7 +12,6 @@ const LINES = [
   { time: "02:00:00", text: "にゃー" },
 ];
 export const INTRO_MS = 4500;
-const SEEN = "intro-seen";
 
 /** 見たことがあるか、動きを減らす設定なら出さない */
 function skipped() {
@@ -48,7 +48,15 @@ export function Intro() {
   if (!playing) return null;
 
   return (
-    <button type="button" className={styles.intro} onClick={finish} autoFocus data-intro>
+    <button
+      type="button"
+      className={styles.intro}
+      onClick={finish}
+      // Tab で裏の画面へ移った時は、移った先が見えるように終わらせる
+      onBlur={(event) => event.relatedTarget && finish()}
+      autoFocus
+      data-intro
+    >
       {LINES.map((line, i) => (
         <span key={line.time} className={styles.line} style={{ animationDelay: `${i * 0.8}s` }}>
           <span className={styles.time}>{line.time}</span> {line.text}

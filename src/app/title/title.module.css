@@ -71,6 +71,10 @@
   white-space: pre-wrap;
 }
 
+:global(html[data-intro-seen]) .intro {
+  display: none;
+}
+
 .line {
   opacity: 0;
   animation: show 0.1s forwards;

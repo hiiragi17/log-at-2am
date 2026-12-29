@@ -1,0 +1,4 @@
+# インストール時にビルドスクリプトを動かしてよいパッケージ
+onlyBuiltDependencies:
+  - sharp
+  - unrs-resolver

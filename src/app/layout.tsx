@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { DotGothic16 } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "./globals.css";
+
+// ビルドの時に取り込むので、遊ぶ人の端末は Google に接続しない
+const dot = DotGothic16({ weight: "400", subsets: ["latin"], variable: "--dot" });
 
 export const metadata: Metadata = {
   title: "ログは2時に鳴く",
@@ -17,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="ja">
+      <html lang="ja" className={dot.variable}>
       <body>
         {children}
         <footer>

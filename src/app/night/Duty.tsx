@@ -229,8 +229,10 @@ export function Duty({ night }: { night: NightPublic }) {
           <button type="button" className={styles.ghost} disabled={sending} onClick={call}>
             ヒント (3分)
           </button>
+          {/* ヒントの返事は調査画面に切り替えるので、待つ間は診断に移らせない */}
           <button
             type="button"
+            disabled={sending}
             onClick={() => {
               setFeedback(null);
               setView("diagnose");

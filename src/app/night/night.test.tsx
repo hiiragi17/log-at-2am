@@ -114,6 +114,14 @@ test("ヒントは3分進む。同じヒントでは進まない", async () => {
   expect(time()).toBe("02:03");
 });
 
+test("ヒントの返事を待つ間は、原因の特定に移れない", async () => {
+  render(<NightPage />);
+  const diagnose = () => screen.getByRole("button", { name: "原因を特定する" });
+  open(/^ヒント/);
+  expect(diagnose()).toHaveProperty("disabled", true);
+  await waitFor(() => expect(diagnose()).toHaveProperty("disabled", false));
+});
+
 test("時刻の表し方", () => {
   expect([clock(0), clock(59), clock(75)]).toEqual(["02:00", "02:59", "03:15"]);
 });

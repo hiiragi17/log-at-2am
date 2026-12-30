@@ -1,4 +1,4 @@
-import type { Item } from "./duty";
+import type { Item } from "./dutyState";
 import styles from "./night.module.css";
 
 type Chart = Extract<Item["body"], { type: "chart" }>;

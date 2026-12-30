@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { NightPublic } from "@/nights/schema";
-import { clock, isVisible, start, toggleItem } from "./duty";
+import { clock, isVisible, start, toggleItem } from "./dutyState";
 import { ItemBody } from "./ItemBody";
 import styles from "./night.module.css";
 

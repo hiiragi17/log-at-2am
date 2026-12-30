@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { clock } from "./duty";
+import { clock } from "./dutyState";
 import NightPage from "./page";
 
 // 中身は作り物の見本の夜

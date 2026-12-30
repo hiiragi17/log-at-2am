@@ -1,9 +1,34 @@
 import { nightPublicSchema, nightSecretSchema, type NightPublic, type NightSecret } from "./schema";
 
+/** start から by をたどって開ける調べ先。by はどれか1つを調べれば開く。 */
+function reachable(items: readonly { id: string; start: boolean; by: string[] }[]) {
+  const open = new Set(items.filter((i) => i.start).map((i) => i.id));
+  let size = -1;
+  while (size !== open.size) {
+    size = open.size;
+    for (const item of items) if (item.by.some((by) => open.has(by))) open.add(item.id);
+  }
+  return open;
+}
+
 /** 形と、id の参照のつじつまを確かめる。おかしければ、全部の理由をまとめて投げる。 */
 export function parseNight(publicData: unknown, secretData: unknown): { night: NightPublic; secret: NightSecret } {
-  const night = nightPublicSchema.parse(publicData);
-  const secret = nightSecretSchema.parse(secretData);
+  // 片方がおかしくても、両方を調べる
+  const publicResult = nightPublicSchema.safeParse(publicData);
+  const secretResult = nightSecretSchema.safeParse(secretData);
+  if (!publicResult.success || !secretResult.success) {
+    const lines = [
+      ["公開", publicResult.error],
+      ["非公開", secretResult.error],
+    ] as const;
+    throw new Error(
+      `夜のデータの形がおかしい\n${lines
+        .flatMap(([side, error]) => (error?.issues ?? []).map((i) => `${side} ${i.path.join(".")}: ${i.message}`))
+        .join("\n")}`,
+    );
+  }
+  const night = publicResult.data;
+  const secret = secretResult.data;
   const errors: string[] = [];
 
   const known = (ids: Iterable<string>, id: string, where: string) => {
@@ -32,6 +57,19 @@ export function parseNight(publicData: unknown, secretData: unknown): { night: N
     known(groupIds, item.group, `${item.id} の group`);
     for (const by of item.by) known(itemIds, by, `${item.id} の by`);
     if (!item.start && item.by.length === 0) errors.push(`${item.id}: start も by もないので開けない`);
+  }
+
+  // 2つ目の場面は、同じ id の調べ先を差し替えて、新しい id を足したもの
+  const second = new Map(night.items.map((i) => [i.id, i]));
+  for (const item of secret.stage2.items) second.set(item.id, item);
+  for (const [stage, list] of [
+    [1, night.items],
+    [2, [...second.values()]],
+  ] as const) {
+    const open = reachable(list);
+    for (const item of list) {
+      if (!open.has(item.id)) errors.push(`${item.id}: ${stage}つ目の場面で開けない`);
+    }
   }
 
   const causeIds = night.causes.map((c) => c.id);

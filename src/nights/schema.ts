@@ -20,6 +20,13 @@ const body = z.discriminatedUnion("type", [
     values: z.array(z.number().nonnegative()).min(2),
     max: z.number().positive(),
     labels: z.array(z.tuple([z.number().int().nonnegative(), text])),
+  }).superRefine(({ values, max, labels }, ctx) => {
+    values.forEach((v, i) => {
+      if (v > max) ctx.addIssue({ code: "custom", path: ["values", i], message: "max を超えている" });
+    });
+    labels.forEach(([index], i) => {
+      if (index >= values.length) ctx.addIssue({ code: "custom", path: ["labels", i], message: "values の外を指している" });
+    });
   }),
 ]);
 

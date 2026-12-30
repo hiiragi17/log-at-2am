@@ -47,3 +47,39 @@ test("開けない調べ先はエラー", () => {
   d.night.items[1]!.by = [];
   expect(() => parse(d)).toThrow("s2: start も by もないので開けない");
 });
+
+test.each([
+  ["自分自身だけ", ["s2"]],
+  ["2つ目の場面にしかない調べ先だけ", ["s4"]],
+])("%s を条件にした調べ先は開けないのでエラー", (_, by) => {
+  const d = data();
+  d.night.items[1]!.by = by;
+  expect(() => parse(d)).toThrow("s2: 1つ目の場面で開けない");
+});
+
+test("循環があっても、別の道で開ければよい", () => {
+  const d = data();
+  d.night.items[1]!.by = ["s2", "s1"];
+  expect(() => parse(d)).not.toThrow();
+});
+
+test("2つ目の場面の調べ先も、開けなければエラー", () => {
+  const d = data();
+  const added = d.secret.stage2.items[1] as { start?: boolean; by?: string[] };
+  added.start = false;
+  added.by = ["s4"];
+  expect(() => parse(d)).toThrow("s4: 2つ目の場面で開けない");
+});
+
+test("公開側と非公開側の両方の不足を、まとめて知らせる", () => {
+  const d = data();
+  delete (d.night as Record<string, unknown>).title;
+  delete (d.secret as Record<string, unknown>).answers;
+  expect(() => parse(d)).toThrow(/公開 title[\s\S]*非公開 answers/);
+});
+
+test("グラフの値と添字は、範囲の中だけ", () => {
+  const d = data();
+  Object.assign(d.night.items[0]!, { body: { type: "chart", values: [1, 20], max: 10, labels: [[6, "2:00"]] } });
+  expect(() => parse(d)).toThrow(/values\.1: max を超えている[\s\S]*labels\.0: values の外を指している/);
+});

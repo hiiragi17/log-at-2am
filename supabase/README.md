@@ -4,13 +4,25 @@
 | --- | --- | --- |
 | `profiles` | 名前、アバター、音の設定 | 本人の行だけ |
 | `progress` | 夜ごとの最高点、前回の結果、クリア日時 | 本人の行だけ |
+| `nights` | 夜の公開側 (知らせ、調べ先、選択肢など) | サーバー (`service_role`) だけ |
 | `night_answers` | 正解、解説、直した後の手がかり | サーバー (`service_role`) だけ |
 
 ## 本番に反映する
 
 Supabase の SQL Editor で、`migrations/` の SQL をファイル名の順に一度ずつ流す。
 
-本物の正解はコミットしない。投入する SQL は `private/` に置く。
+## 本物の夜を入れる
+
+Table Editor で、同じ `night` の番号の行を2つのテーブルに1つずつ作り、`content` に JSON を貼る。形は `src/nights/schema.ts` で、見本は `src/nights/sample/` にある。
+
+| テーブル | 貼る JSON |
+| --- | --- |
+| `nights` | `public.json` の形 |
+| `night_answers` | `secret.json` の形 |
+
+2つとも行がない間は、見本の夜になる。片方だけや、形がおかしい時は当直画面がエラーになり、理由は Vercel のログに出る。
+
+本物の夜はコミットしない。手元に置く時は `private/` に置く。
 
 ## テスト
 

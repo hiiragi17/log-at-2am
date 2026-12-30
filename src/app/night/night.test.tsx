@@ -9,8 +9,8 @@ afterEach(cleanup);
 const open = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const time = () => screen.getByLabelText("ゲーム内の時刻").textContent;
 
-test("調べると時間が進み、調べ先が増える", () => {
-  render(<NightPage />);
+test("調べると時間が進み、調べ先が増える", async () => {
+  render(await NightPage());
   expect(time()).toBe("02:00");
   expect(screen.queryByRole("button", { name: /見本の手がかり2/ })).toBeNull();
 
@@ -22,8 +22,8 @@ test("調べると時間が進み、調べ先が増える", () => {
   expect(time()).toBe("02:04");
 });
 
-test("開き直しても時間は進まない", () => {
-  render(<NightPage />);
+test("開き直しても時間は進まない", async () => {
+  render(await NightPage());
   open(/見本のグラフ/);
   expect(screen.getByRole("img", { name: /推移のグラフ/ })).toBeTruthy();
   open(/見本のグラフ/);
@@ -32,8 +32,8 @@ test("開き直しても時間は進まない", () => {
   expect(time()).toBe("02:02");
 });
 
-test("調べた内容はメモに残り、戻っても進み具合は変わらない", () => {
-  render(<NightPage />);
+test("調べた内容はメモに残り、戻っても進み具合は変わらない", async () => {
+  render(await NightPage());
   open(/見本の手がかり1/);
   open(/^メモ/);
   expect(screen.getByText("見本のメモ1")).toBeTruthy();
@@ -42,8 +42,8 @@ test("調べた内容はメモに残り、戻っても進み具合は変わら�
   expect(screen.getByRole("button", { name: /見本の手がかり1.*確認済み/ })).toBeTruthy();
 });
 
-test("2つ目の場面の調べ先と正解は画面に出ない", () => {
-  render(<NightPage />);
+test("2つ目の場面の調べ先と正解は画面に出ない", async () => {
+  render(await NightPage());
   expect(screen.queryByText("2つ目の場面の手がかり")).toBeNull();
 });
 
@@ -60,7 +60,7 @@ function answer(cause: RegExp, fix: RegExp, evidence: RegExp) {
 }
 
 test("外すとお客さんが離れ、2回直すと解説が出る", async () => {
-  render(<NightPage />);
+  render(await NightPage());
   open(/見本の手がかり1/);
   open(/^原因を特定する/);
   choose(/見本の原因B/);
@@ -93,7 +93,7 @@ test("外すとお客さんが離れ、2回直すと解説が出る", async () =
 });
 
 test("直す前の記録は根拠にならない", async () => {
-  render(<NightPage />);
+  render(await NightPage());
   open(/見本の手がかり1/);
   open(/^原因を特定する/);
   answer(/見本の原因A/, /見本の直し方A/, /見本のメモ1/);
@@ -105,7 +105,7 @@ test("直す前の記録は根拠にならない", async () => {
 });
 
 test("ヒントは3分進む。同じヒントでは進まない", async () => {
-  render(<NightPage />);
+  render(await NightPage());
   open(/^ヒント/);
   expect((await screen.findByRole("status")).textContent).toContain("まず見本の手がかり1");
   expect(time()).toBe("02:03");
@@ -115,7 +115,7 @@ test("ヒントは3分進む。同じヒントでは進まない", async () => {
 });
 
 test("ヒントの返事を待つ間は、原因の特定に移れない", async () => {
-  render(<NightPage />);
+  render(await NightPage());
   const diagnose = () => screen.getByRole("button", { name: "原因を特定する" });
   open(/^ヒント/);
   expect(diagnose()).toHaveProperty("disabled", true);

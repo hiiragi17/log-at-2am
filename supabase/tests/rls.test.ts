@@ -24,6 +24,7 @@ beforeAll(async () => {
     insert into public.profiles (user_id, name) values ('${me}', 'わたし'), ('${other}', 'ほかの人');
     insert into public.progress (user_id, night, best_score) values ('${me}', 1, 10), ('${other}', 1, 90);
     insert into public.night_answers (night, content) values (1, '{"cause": "見本"}');
+    insert into public.nights (night, content) values (1, '{"title": "見本"}');
   `);
 }, 30_000);
 
@@ -88,20 +89,22 @@ describe("ログインした人", () => {
     await expect(db.query(`update public.${table} set ${set}`)).rejects.toThrow(/row-level security/);
   });
 
-  test("正解のテーブルは読めない", async () => {
-    await expect(db.query("select * from public.night_answers")).rejects.toThrow(/permission denied/);
+  test.each(["nights", "night_answers"])("夜のテーブル %s は読めない", async (table) => {
+    await expect(db.query(`select * from public.${table}`)).rejects.toThrow(/permission denied/);
   });
 });
 
 describe("ログインしていない人", () => {
   beforeEach(() => as("anon"));
 
-  test.each(["profiles", "progress", "night_answers"])("%s は読めない", async (table) => {
+  test.each(["profiles", "progress", "nights", "night_answers"])("%s は読めない", async (table) => {
     await expect(db.query(`select * from public.${table}`)).rejects.toThrow(/permission denied/);
   });
 });
 
-test("サーバー (service_role) は正解を読める", async () => {
+test("サーバー (service_role) は夜を読める", async () => {
   await as("service_role");
-  expect(await rows("select night from public.night_answers")).toEqual([{ night: 1 }]);
+  for (const table of ["nights", "night_answers"]) {
+    expect(await rows(`select night from public.${table}`)).toEqual([{ night: 1 }]);
+  }
 });

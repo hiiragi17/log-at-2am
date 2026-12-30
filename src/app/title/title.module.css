@@ -72,3 +72,14 @@
   color: #e9edf8;
   box-shadow: inset 0 0 0 2px #56678f;
 }
+
+.menu a.start {
+  display: block;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  background: #ffb547;
+  color: #231600;
+  font-weight: 700;
+  text-decoration: none;
+}

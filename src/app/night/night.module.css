@@ -1,0 +1,168 @@
+.night {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.night h1 {
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.night h1 small {
+  display: block;
+  font-size: 14px;
+  color: #ffb547;
+}
+
+.night h2 {
+  margin: 20px 0 8px;
+  font-size: 15px;
+  color: #9eaaca;
+}
+
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: -24px -16px 0;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  border-bottom: 1px solid #304066;
+  background: #0b1122;
+}
+
+.clock {
+  font: 600 22px ui-monospace, Menlo, Consolas, monospace;
+  color: #ffb547;
+}
+
+.night button.ghost {
+  border: 1px solid #304066;
+  background: transparent;
+  color: inherit;
+}
+
+.alert {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 2px solid #ff7a72;
+  border-radius: 6px;
+  background: #1b2542;
+}
+
+.alert strong {
+  display: block;
+  color: #ff7a72;
+}
+
+.map {
+  padding-left: 20px;
+}
+
+.item {
+  margin-bottom: 8px;
+  overflow: hidden;
+  border: 2px solid #304066;
+  border-radius: 6px;
+  background: #1b2542;
+}
+
+.night .item > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border-radius: 0;
+  padding: 10px 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.label small {
+  display: block;
+  font-weight: 400;
+  color: #9eaaca;
+}
+
+.cost,
+.done {
+  flex: none;
+  padding: 1px 9px;
+  border: 1px solid #ffb547;
+  border-radius: 99px;
+  font-size: 12px;
+  color: #ffb547;
+}
+
+.done {
+  border-color: #304066;
+  color: #9eaaca;
+}
+
+.body {
+  padding: 10px 12px;
+  border-top: 1px solid #304066;
+  background: #0b1122;
+}
+
+.body pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 12px;
+}
+
+.body svg {
+  display: block;
+  width: 100%;
+  font-size: 9px;
+  fill: #9eaaca;
+}
+
+.body time {
+  font-size: 12px;
+  color: #9eaaca;
+}
+
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.command {
+  color: #6fd8b6;
+}
+
+.memo {
+  padding: 0;
+  list-style: none;
+}
+
+.memo li {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-left: 3px solid #ffb547;
+  background: #1b2542;
+}
+
+.memo small {
+  display: block;
+  color: #9eaaca;
+}
+
+.found {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed #304066;
+  color: #6fd8b6;
+  font-size: 13px;
+}

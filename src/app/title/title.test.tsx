@@ -85,8 +85,9 @@ test("表示している間の設定の切り替えにも合わせる", () => {
   expect(fillRect.mock.calls.length).toBeGreaterThan(painted);
 });
 
-test("当直の画面ができるまで、ボタンは準備中と知らせる", () => {
+test("はじめからは当直の画面へ進み、つづきからは準備中と知らせる", () => {
   render(<TitleMenu />);
-  fireEvent.click(screen.getByRole("button", { name: "はじめから" }));
-  expect(screen.getByRole("status").textContent).toBe("当直の画面は準備中です。");
+  expect(screen.getByRole("link", { name: "はじめから" }).getAttribute("href")).toBe("/night");
+  fireEvent.click(screen.getByRole("button", { name: "つづきから" }));
+  expect(screen.getByRole("status").textContent).toBe("記録の保存は準備中です。");
 });

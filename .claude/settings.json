@@ -13,5 +13,10 @@
       "Read(./.env.development)",
       "Read(./.env.production)"
     ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false
   }
 }

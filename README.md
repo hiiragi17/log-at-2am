@@ -10,3 +10,7 @@ pnpm dev
 画面の見本は [mock/](mock/) にあります。開発の決まりは [CLAUDE.md](CLAUDE.md) を見てください。
 
 Supabase と Google ログインの設定は [docs/supabase.md](docs/supabase.md) を見てください。
+
+## Claude Code で開発する場合
+
+`.env` をスクリプトから読めないように、`.claude/settings.json` でサンドボックスを有効にしています。Linux と WSL2 では `bubblewrap` と `socat` が必要です。サンドボックスが使えない環境では、Claude Code は起動しません。反映は `/status` と `/sandbox` で確認してください。

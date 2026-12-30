@@ -92,6 +92,8 @@ export const nightSecretSchema = z.strictObject({
     talk: z.array(talkLine).min(1),
     page: text,
     line: text,
+    /** この分数までに直せば満点 */
+    par: minutes,
   }),
 });
 

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { clock } from "./dutyState";
 import NightPage from "./page";
@@ -45,6 +45,81 @@ test("調べた内容はメモに残り、戻っても進み具合は変わら�
 test("2つ目の場面の調べ先と正解は画面に出ない", () => {
   render(<NightPage />);
   expect(screen.queryByText("2つ目の場面の手がかり")).toBeNull();
+});
+
+const choose = (name: RegExp) => fireEvent.click(screen.getByRole("radio", { name }));
+
+/** 原因、直し方、根拠を選んで反映する */
+function answer(cause: RegExp, fix: RegExp, evidence: RegExp) {
+  choose(cause);
+  open(/^次へ/);
+  choose(fix);
+  open(/^次へ/);
+  choose(evidence);
+  open(/^反映する/);
+}
+
+test("外すとお客さんが離れ、2回直すと解説が出る", async () => {
+  render(<NightPage />);
+  open(/見本の手がかり1/);
+  open(/^原因を特定する/);
+  choose(/見本の原因B/);
+  open(/^次へ/);
+  choose(/見本の直し方A/);
+  open(/^次へ/);
+  choose(/見本のメモ1/);
+  open(/^反映する/);
+  expect((await screen.findByRole("alert")).textContent).toContain("原因が違うようです");
+  expect(screen.getByText("60")).toBeTruthy();
+  expect(time()).toBe("02:07");
+
+  // 原因の問いに戻る。直し方と根拠は選んだまま
+  choose(/見本の原因A/);
+  open(/^次へ/);
+  open(/^次へ/);
+  open(/^反映する/);
+  expect(await screen.findByText("直った……？")).toBeTruthy();
+
+  open(/^調査を続ける/);
+  expect(screen.getByRole("button", { name: /見本の手がかり1.*更新 2分/ })).toBeTruthy();
+  open(/2つ目の場面の手がかり/);
+  open(/^原因を特定する/);
+  answer(/見本の原因A/, /見本の直し方A/, /見本のメモ3/);
+  expect(await screen.findByText(/復旧/)).toBeTruthy();
+  expect(screen.getByText("ここに起きていたことの解説が入ります。")).toBeTruthy();
+
+  open(/もう一度/);
+  expect(time()).toBe("02:00");
+});
+
+test("直す前の記録は根拠にならない", async () => {
+  render(<NightPage />);
+  open(/見本の手がかり1/);
+  open(/^原因を特定する/);
+  answer(/見本の原因A/, /見本の直し方A/, /見本のメモ1/);
+  fireEvent.click(await screen.findByRole("button", { name: /^調査を続ける/ }));
+  open(/^原因を特定する/);
+  answer(/見本の原因A/, /見本の直し方A/, /直す前/);
+  expect((await screen.findByRole("alert")).textContent).toContain("直す前の記録");
+  expect(screen.getByText("0")).toBeTruthy();
+});
+
+test("ヒントは3分進む。同じヒントでは進まない", async () => {
+  render(<NightPage />);
+  open(/^ヒント/);
+  expect((await screen.findByRole("status")).textContent).toContain("まず見本の手がかり1");
+  expect(time()).toBe("02:03");
+  open(/^ヒント/);
+  await waitFor(() => expect(screen.getByRole("button", { name: /^ヒント/ })).toHaveProperty("disabled", false));
+  expect(time()).toBe("02:03");
+});
+
+test("ヒントの返事を待つ間は、原因の特定に移れない", async () => {
+  render(<NightPage />);
+  const diagnose = () => screen.getByRole("button", { name: "原因を特定する" });
+  open(/^ヒント/);
+  expect(diagnose()).toHaveProperty("disabled", true);
+  await waitFor(() => expect(diagnose()).toHaveProperty("disabled", false));
 });
 
 test("時刻の表し方", () => {

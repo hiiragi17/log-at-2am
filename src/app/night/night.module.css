@@ -46,7 +46,7 @@
 }
 
 .alert {
-  margin-bottom: 12px;
+  margin: 12px 0;
   padding: 12px 14px;
   border: 2px solid #ff7a72;
   border-radius: 6px;
@@ -165,4 +165,100 @@
   border-top: 1px dashed #304066;
   color: #6fd8b6;
   font-size: 13px;
+}
+
+.lost {
+  font-size: 12px;
+  color: #9eaaca;
+}
+
+.lost b {
+  color: #ff7a72;
+}
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  margin: 16px -16px 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid #304066;
+  background: #0b1122;
+}
+
+.bar button:last-child {
+  flex: 1;
+}
+
+.hint {
+  padding: 10px 12px;
+  border-left: 3px solid #6fd8b6;
+  background: #1b2542;
+}
+
+.steps {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #9eaaca;
+}
+
+.choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.choices label {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 2px solid #304066;
+  border-radius: 6px;
+  background: #1b2542;
+}
+
+.choices label:has(input:checked) {
+  border-color: #ffb547;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.actions button:last-child {
+  flex: 1;
+}
+
+.symptom {
+  font-size: 18px;
+  color: #ff7a72;
+}
+
+.rank {
+  font-size: 48px;
+  color: #ffb547;
+}
+
+.rank small {
+  font-size: 16px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+}
+
+.stats dd {
+  margin: 0;
 }

@@ -3,16 +3,105 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { NightPublic } from "@/nights/schema";
-import { clock, isVisible, start, toggleItem } from "./dutyState";
+import { askHint, submitAnswer } from "./actions";
+import { Diagnose, noPicks, type Picks } from "./Diagnose";
+import { advance, called, clock, isDone, isVisible, mergeItems, miss, start, toggleItem, weak } from "./dutyState";
 import { ItemBody } from "./ItemBody";
+import type { Verdict } from "./judge";
 import styles from "./night.module.css";
+import { Result } from "./Result";
+
+type Stage2 = Extract<Verdict, { kind: "fixed" }>["stage2"];
+type Clear = Extract<Verdict, { kind: "cleared" }>["clear"];
 
 export function Duty({ night }: { night: NightPublic }) {
   const [state, setState] = useState(start);
-  const [tab, setTab] = useState<"look" | "memo">("look");
-  const { minutes, seen, open, found } = state;
-  const item = (id: string) => night.items.find((i) => i.id === id);
-  const added = found.map((id) => item(id)?.name).join("、");
+  const [view, setView] = useState<"look" | "memo" | "diagnose" | "fixed">("look");
+  const [picks, setPicks] = useState<Picks>(noPicks);
+  const [firstStep, setFirstStep] = useState(0);
+  const [feedback, setFeedback] = useState<{ title: string; why: string } | null>(null);
+  const [hint, setHint] = useState("");
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [second, setSecond] = useState<Stage2 | null>(null);
+  const [clear, setClear] = useState<Clear | null>(null);
+
+  const { minutes, seen, open, found, memos, lost } = state;
+  const stage = second ? 2 : 1;
+  const items = second ? mergeItems(night.items, second.items) : night.items;
+  const banner = second?.banner ?? night.banner;
+  const added = found.map((id) => items.find((i) => i.id === id)?.name).join("、");
+
+  const reset = () => {
+    setState(start);
+    setView("look");
+    setPicks(noPicks);
+    setFirstStep(0);
+    setFeedback(null);
+    setHint("");
+    setSecond(null);
+    setClear(null);
+  };
+
+  // 通信に失敗しても時間は進めず、もう一度押せるようにする
+  const send = async (request: () => Promise<void>) => {
+    setSending(true);
+    setFailed(false);
+    try {
+      await request();
+    } catch (error) {
+      console.error(error);
+      setFailed(true);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const submit = () =>
+    send(async () => {
+      const old = memos.some((m) => m.id === picks.evidence && m.old);
+      const verdict = await submitAnswer({ stage, ...picks, old });
+      window.scrollTo?.(0, 0);
+      if (verdict.kind === "miss") {
+        setState(miss);
+        setFirstStep(verdict.step === "cause" ? 0 : 1);
+        setFeedback({
+          title: `${verdict.step === "cause" ? "原因が違うようです" : "原因は合っていそうですが、直し方が違います"} (+5分、お客さん60人離脱)`,
+          why: verdict.why,
+        });
+        setView("diagnose");
+      } else if (verdict.kind === "weak") {
+        setState(weak);
+        setFirstStep(2);
+        setFeedback({ title: "裏づけがもう1つ必要です (+3分)", why: verdict.why });
+        setView("diagnose");
+      } else {
+        setPicks(noPicks);
+        setFirstStep(0);
+        setFeedback(null);
+        setHint("");
+        if (verdict.kind === "fixed") {
+          setSecond(verdict.stage2);
+          setState((s) => advance(s, verdict.stage2.items));
+          setView("fixed");
+        } else {
+          setClear(verdict.clear);
+        }
+      }
+    });
+
+  const call = () =>
+    send(async () => {
+      const text = await askHint({ stage, seen: seen.filter((id) => isDone(state, id)) });
+      setView("look");
+      // 同じヒントをもう一度聞いても、時間は進まない
+      if (text === hint) return;
+      setHint(text);
+      setState(called);
+      window.scrollTo?.(0, 0);
+    });
+
+  if (clear) return <Result clear={clear} state={state} onAgain={reset} />;
 
   return (
     <main className={styles.night}>
@@ -21,21 +110,59 @@ export function Duty({ night }: { night: NightPublic }) {
         <div className={styles.clock} aria-label="ゲーム内の時刻">
           {clock(minutes)}
         </div>
-        <button type="button" className={styles.ghost} onClick={() => setTab(tab === "look" ? "memo" : "look")}>
-          {tab === "look" ? `メモ (${seen.length})` : "調べる"}
-        </button>
+        <div className={styles.lost}>
+          離脱したお客さん <b>{lost}</b>人
+        </div>
       </header>
 
       <h1>
         <small>{night.no}</small> {night.title}
       </h1>
 
-      {tab === "look" ? (
+      {failed && (
+        <p role="alert" className={styles.alert}>
+          通信に失敗しました。もう一度押してください。
+        </p>
+      )}
+
+      {view === "diagnose" ? (
+        <Diagnose
+          key={`${stage}-${state.wrong}-${minutes}`}
+          night={night}
+          memos={memos}
+          picks={picks}
+          onPick={setPicks}
+          firstStep={firstStep}
+          feedback={feedback}
+          sending={sending}
+          onSubmit={submit}
+          onClose={() => setView("look")}
+        />
+      ) : view === "fixed" && second ? (
+        <section>
+          <h2>直った……？</h2>
+          <p>{second.change.did}</p>
+          <p className={styles.symptom}>{second.change.symptom}</p>
+          <div className={styles.alert}>
+            <strong>{clock(minutes)} サポートから</strong>
+            {second.change.message}
+          </div>
+          <p>症状が変わったのは、一歩進んだ印です。「更新」が付いた場所は中身が変わっています。</p>
+          <button type="button" onClick={() => setView("look")}>
+            調査を続ける
+          </button>
+        </section>
+      ) : view === "look" ? (
         <>
           <div className={styles.alert}>
-            <strong>{night.banner.title}</strong>
-            {night.banner.text}
+            <strong>{banner.title}</strong>
+            {banner.text}
           </div>
+          {hint && (
+            <p role="status" className={styles.hint}>
+              先輩「{hint}」
+            </p>
+          )}
           <details>
             <summary>構成</summary>
             <ol className={styles.map}>
@@ -48,17 +175,17 @@ export function Duty({ night }: { night: NightPublic }) {
           {night.groups.map((group) => (
             <section key={group.id}>
               <h2>{group.title}</h2>
-              {night.items
+              {items
                 .filter((i) => i.group === group.id && isVisible(i, seen))
                 .map((i) => (
                   <div key={i.id} className={styles.item}>
-                    <button type="button" aria-expanded={open === i.id} onClick={() => setState(toggleItem(night.items, state, i.id))}>
+                    <button type="button" aria-expanded={open === i.id} onClick={() => setState(toggleItem(items, state, i.id))}>
                       <span className={styles.label}>
                         {i.name}
                         <small>{i.desc}</small>
                       </span>
-                      <span className={seen.includes(i.id) ? styles.done : styles.cost}>
-                        {seen.includes(i.id) ? "確認済み" : `${i.cost}分`}
+                      <span className={isDone(state, i.id) ? styles.done : styles.cost}>
+                        {isDone(state, i.id) ? "確認済み" : `${state.stale.includes(i.id) ? "更新 " : ""}${i.cost}分`}
                       </span>
                     </button>
                     {open === i.id && (
@@ -79,16 +206,41 @@ export function Duty({ night }: { night: NightPublic }) {
       ) : (
         <section>
           <h2>メモ</h2>
-          {seen.length === 0 && <p>調べると、ここに書き留められます。</p>}
+          {memos.length === 0 && <p>調べると、ここに書き留められます。</p>}
           <ul className={styles.memo}>
-            {seen.map((id) => (
-              <li key={id}>
-                <small>{item(id)?.name}</small>
-                {item(id)?.memo}
+            {memos.map((m) => (
+              <li key={m.id}>
+                <small>
+                  {m.name}
+                  {m.old && " (直す前の記録)"}
+                </small>
+                {m.text}
               </li>
             ))}
           </ul>
         </section>
+      )}
+
+      {(view === "look" || view === "memo") && (
+        <footer className={styles.bar}>
+          <button type="button" className={styles.ghost} onClick={() => setView(view === "look" ? "memo" : "look")}>
+            {view === "look" ? `メモ (${memos.length})` : "調べる"}
+          </button>
+          <button type="button" className={styles.ghost} disabled={sending} onClick={call}>
+            ヒント (3分)
+          </button>
+          {/* ヒントの返事は調査画面に切り替えるので、待つ間は診断に移らせない */}
+          <button
+            type="button"
+            disabled={sending}
+            onClick={() => {
+              setFeedback(null);
+              setView("diagnose");
+            }}
+          >
+            原因を特定する
+          </button>
+        </footer>
       )}
     </main>
   );

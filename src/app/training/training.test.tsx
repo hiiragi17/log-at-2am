@@ -45,14 +45,20 @@ test("ブラウザに渡す形には、正解と外した時の言葉が無い",
 });
 
 test("正解はサーバーで判定する", async () => {
-  expect(await answerTraining(0, "a")).toEqual({ ok: false, miss: "見本の、外した時の言葉です。" });
-  expect(await answerTraining(0, "b")).toEqual({ ok: true });
-  expect((await answerTraining(9, "b")).ok).toBe(false);
-  await expect(answerTraining(-1, "b")).rejects.toThrow();
+  const { version } = await loadTraining();
+  expect(await answerTraining(version, 0, "a")).toEqual({ ok: false, miss: "見本の、外した時の言葉です。" });
+  expect(await answerTraining(version, 0, "b")).toEqual({ ok: true });
+  expect((await answerTraining(version, 9, "b")).ok).toBe(false);
+  await expect(answerTraining(version, -1, "b")).rejects.toThrow();
+});
+
+test("画面を開いた後に研修が変わったら、判定せずに知らせる", async () => {
+  expect(await answerTraining("old", 0, "b")).toEqual({ ok: false, miss: "内容が変わりました。開き直してください。" });
 });
 
 test("外すと先輩が声をかけ、当たると次へ進んで当直に入れる", async () => {
-  render(<Training training={publicTraining(await loadTraining())} />);
+  const training = await loadTraining();
+  render(<Training training={publicTraining(training)} version={training.version} />);
   fireEvent.click(screen.getByRole("button", { name: "見本の選択肢A" }));
   expect((await screen.findByRole("alert")).textContent).toContain("外した時の言葉");
   await vi.waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "見本の選択肢B" }).disabled).toBe(false));

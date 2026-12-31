@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 import samplePrologue from "./sample/prologue.json";
@@ -26,5 +27,12 @@ async function loadStory<T>(id: string, schema: z.ZodType<T>, sample: unknown): 
 
 export const loadPrologue = () => loadStory("prologue", storySchema, samplePrologue);
 
-/** 研修。正解を含むので、ブラウザには publicTraining を通して渡す */
-export const loadTraining = () => loadStory("training", trainingSchema, sampleTraining);
+/**
+ * 研修。正解を含むので、ブラウザには publicTraining を通して渡す。
+ * version は中身から作る。どこかを直すと変わる
+ */
+export async function loadTraining() {
+  const training = await loadStory("training", trainingSchema, sampleTraining);
+  const version = createHash("sha256").update(JSON.stringify(training)).digest("hex").slice(0, 16);
+  return { ...training, version };
+}

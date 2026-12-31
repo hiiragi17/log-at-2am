@@ -11,10 +11,11 @@ export const metadata: Metadata = { title: "研修 | ログは2時に鳴く" };
 export const dynamic = "force-dynamic";
 
 export default async function TrainingPage() {
+  const training = await loadTraining();
   return (
     <main className={styles.prologue}>
       <Link href="/">← 戻る</Link>
-      <Training training={publicTraining(await loadTraining())} />
+      <Training training={publicTraining(training)} version={training.version} />
     </main>
   );
 }

@@ -12,7 +12,7 @@ import styles from "../prologue/prologue.module.css";
 import { Stage } from "../prologue/Stage";
 import { answerTraining } from "./actions";
 
-export function Training({ training }: { training: PublicTraining }) {
+export function Training({ training, version }: { training: PublicTraining; version: string }) {
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
   const [index, setIndex] = useState(0);
   const [miss, setMiss] = useState("");
@@ -25,7 +25,7 @@ export function Training({ training }: { training: PublicTraining }) {
   const choose = (choice: string) =>
     start(async () => {
       try {
-        const result = await answerTraining(index, choice);
+        const result = await answerTraining(version, index, choice);
         if (result.ok) {
           setMiss("");
           setIndex(index + 1);

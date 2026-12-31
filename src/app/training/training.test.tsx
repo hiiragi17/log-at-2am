@@ -65,7 +65,7 @@ test("外すと先輩が声をかけ、当たると次へ進んで当直に入�
   fireEvent.click(screen.getByRole("button", { name: "見本の選択肢B" }));
   expect(await screen.findByText("見本の締めです。")).toBeTruthy();
   expect(screen.queryByRole("alert")).toBeNull();
-  expect(screen.getByRole("link", { name: "当直をはじめる" }).getAttribute("href")).toBe("/night");
+  expect(screen.getByRole("link", { name: "マイページへ" }).getAttribute("href")).toBe("/mypage");
 });
 
 test("問いの付け忘れや、選択肢に無い正解は読み込みで落とす", async () => {

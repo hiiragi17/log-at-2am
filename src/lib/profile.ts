@@ -1,5 +1,5 @@
 /*
- * 名前と見た目。ログインと保存 (#17) ができるまで、この端末のブラウザにだけ置く。
+ * 名前と見た目。画面はこの端末の保存値を使う。ログインしていれば、サーバーにも保存する (records.ts)。
  * 色と髪型は mock/index.html と同じ。
  */
 
@@ -156,6 +156,19 @@ export function saveProfile(profile: Profile) {
     memory = raw;
   }
   listeners.forEach((listener) => listener());
+}
+
+const OWNER = "profile-owner";
+
+/** 端末の保存値が別の人のものなら、はじめの姿に戻す。持ち主が分からない値は引き継ぐ */
+export function claimProfile(owner: string) {
+  try {
+    const before = localStorage.getItem(OWNER);
+    if (before && before !== owner) saveProfile(defaultProfile);
+    localStorage.setItem(OWNER, owner);
+  } catch {
+    // localStorage が使えない端末には、前の人の値も残らない
+  }
 }
 
 export function subscribeProfile(listener: () => void) {

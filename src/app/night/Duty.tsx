@@ -26,6 +26,8 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
   const [stale, setStale] = useState(false);
   const [second, setSecond] = useState<Stage2 | null>(null);
   const [clear, setClear] = useState<Clear | null>(null);
+  /** クリアを記録できなかった時の、送り直す答え。サーバーで判定し直して記録する */
+  const [unsaved, setUnsaved] = useState<Parameters<typeof submitAnswer>[1] | null>(null);
 
   const { minutes, seen, open, found, memos, lost } = state;
   const stage = second ? 2 : 1;
@@ -42,6 +44,8 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
     setHint("");
     setSecond(null);
     setClear(null);
+    setUnsaved(null);
+    setFailed(false);
   };
 
   // 通信に失敗しても時間は進めず、もう一度押せるようにする
@@ -61,7 +65,8 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
   const submit = () =>
     send(async () => {
       const old = memos.some((m) => m.id === picks.evidence && m.old);
-      const verdict = await submitAnswer(version, { stage, ...picks, old });
+      const answer: Parameters<typeof submitAnswer>[1] = { stage, ...picks, old };
+      const verdict = await submitAnswer(version, answer);
       window.scrollTo?.(0, 0);
       if (verdict.kind === "stale") {
         setStale(true);
@@ -89,8 +94,17 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
           setView("fixed");
         } else {
           setClear(verdict.clear);
+          setUnsaved(verdict.saved ? null : answer);
         }
       }
+    });
+
+  const resave = () =>
+    send(async () => {
+      if (!unsaved) return;
+      const verdict = await submitAnswer(version, unsaved);
+      if (verdict.kind === "stale") setStale(true);
+      else if (verdict.kind === "cleared" && verdict.saved) setUnsaved(null);
     });
 
   const call = () =>
@@ -109,12 +123,15 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
       window.scrollTo?.(0, 0);
     });
 
-  if (clear) return <Result clear={clear} state={state} onAgain={reset} />;
+  if (clear) {
+    const save = unsaved && { stale, failed, sending, retry: resave };
+    return <Result clear={clear} state={state} unsaved={save} onAgain={reset} />;
+  }
 
   return (
     <main className={styles.night}>
       <header className={styles.hud}>
-        <Link href="/">トップ</Link>
+        <Link href="/mypage">マイページ</Link>
         <div className={styles.clock} aria-label="ゲーム内の時刻">
           {clock(minutes)}
         </div>

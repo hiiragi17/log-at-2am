@@ -13,25 +13,36 @@ const clientWith = (email?: string) => ({
 const open = async (params: { login?: string; logout?: string } = {}) =>
   render(await Home({ searchParams: Promise.resolve(params) }));
 
-test("Supabase の設定がなければ、ログインは準備中", async () => {
+const submits = () => screen.queryAllByRole("button").map((b) => b.textContent);
+
+test("Supabase の設定がなければ、ログインせずに進める", async () => {
   createClient.mockResolvedValue(null);
-  await open();
+  await open({ login: "required" });
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("ログは2時に鳴く");
-  expect(screen.queryByRole("button", { name: /ログイン|ログアウト/ })).toBeNull();
-  expect(screen.getByText("ログインは準備中です。")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "はじめから" }).getAttribute("href")).toBe("/start");
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
-test("ログインしていなければ、ログインのボタンが出る", async () => {
+test("ログインしていなければ、「はじめから」と「つづきから」がログインになる", async () => {
   createClient.mockResolvedValue(clientWith());
   await open();
-  expect(screen.getByRole("button", { name: "Google でログイン" })).toBeTruthy();
+  expect(submits()).toEqual(["はじめから", "つづきから"]);
+  expect(screen.queryByRole("link", { name: "はじめから" })).toBeNull();
+  expect(screen.getByText("はじめる時に、Google でログインします。")).toBeTruthy();
 });
 
-test("ログイン中は、ログアウトのボタンが出る", async () => {
+test("ログイン中は、そのまま進める", async () => {
   createClient.mockResolvedValue(clientWith("player@example.com"));
-  await open();
-  expect(screen.getByText("player@example.com でログイン中")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "ログアウト" })).toBeTruthy();
+  await open({ login: "required" });
+  expect(screen.getByRole("link", { name: "はじめから" }).getAttribute("href")).toBe("/start");
+  expect(screen.getByRole("link", { name: "つづきから" }).getAttribute("href")).toBe("/mypage");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("ログインが要る画面から戻された時は、知らせる", async () => {
+  createClient.mockResolvedValue(clientWith());
+  await open({ login: "required" });
+  expect(screen.getByRole("alert").textContent).toContain("ログインが必要です");
 });
 
 test("ログインに失敗したら知らせる", async () => {

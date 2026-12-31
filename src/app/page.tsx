@@ -1,6 +1,5 @@
 import { readClaims } from "@/lib/supabase/claims";
 import { createClient } from "@/lib/supabase/server";
-import { AuthPanel } from "./AuthPanel";
 import { NightScene } from "./title/NightScene";
 import styles from "./title/title.module.css";
 import { TitleMenu } from "./title/TitleMenu";
@@ -14,6 +13,18 @@ export default async function Home({ searchParams }: Props) {
   const claims = supabase ? await readClaims(supabase) : undefined;
   const { login, logout } = await searchParams;
 
+  const signedIn = Boolean(claims);
+  const message = !supabase
+    ? ""
+    : login === "failed"
+      ? "ログインできませんでした。もう一度試してください。"
+      : logout === "failed"
+        ? // local のログアウトは、失効の要求が失敗しても端末のセッションを消す
+          "この端末ではログアウトしました。サーバー側の失効には失敗しました。"
+        : login === "required" && !signedIn
+          ? "遊ぶにはログインが必要です。下のボタンから進んでください。"
+          : "";
+
   return (
     <main className={styles.title}>
       <h1 className={styles.logo}>
@@ -21,11 +32,9 @@ export default async function Home({ searchParams }: Props) {
         <span>2時に鳴く</span>
       </h1>
       <NightScene />
-      <TitleMenu />
-      <AuthPanel
-        state={supabase ? { email: claims?.email ?? null } : null}
-        failed={login === "failed" ? "login" : logout === "failed" ? "logout" : undefined}
-      />
+      {message && <p role="alert">{message}</p>}
+      <TitleMenu login={Boolean(supabase) && !signedIn} />
+      {supabase && !signedIn && <p className={styles.note}>はじめる時に、Google でログインします。</p>}
     </main>
   );
 }

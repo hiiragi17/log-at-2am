@@ -6,14 +6,30 @@ import styles from "./night.module.css";
 type Props = {
   clear: Extract<Verdict, { kind: "cleared" }>["clear"];
   state: DutyState;
+  /** 記録できていない時だけ */
+  unsaved: { stale: boolean; failed: boolean; sending: boolean; retry: () => void } | null;
   onAgain: () => void;
 };
 
-export function Result({ clear, state, onAgain }: Props) {
+export function Result({ clear, state, unsaved, onAgain }: Props) {
   const { points, rank } = score(state.minutes, clear.par);
   return (
     <main className={styles.night}>
       <h1>復旧！　夜が明けました</h1>
+      {unsaved && (
+        <div role="alert" className={styles.alert}>
+          {unsaved.stale ? (
+            "クリアを記録できませんでした。夜の内容が更新されたので、もう一度遊ぶと記録できます。"
+          ) : (
+            <>
+              <p>クリアを記録できませんでした。{unsaved.failed && "通信に失敗しました。"}</p>
+              <button type="button" disabled={unsaved.sending} onClick={unsaved.retry}>
+                もう一度記録する
+              </button>
+            </>
+          )}
+        </div>
+      )}
       <p className={styles.rank}>
         {rank} <small>{points}点</small>
       </p>
@@ -45,7 +61,7 @@ export function Result({ clear, state, onAgain }: Props) {
         ))}
       </ul>
       <div className={styles.actions}>
-        <Link href="/">トップへ</Link>
+        <Link href="/mypage">マイページへ</Link>
         <button type="button" onClick={onAgain}>
           もう一度この夜を遊ぶ
         </button>

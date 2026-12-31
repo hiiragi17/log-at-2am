@@ -85,8 +85,16 @@ export const defaultProfile: Profile = {
   frame: "#e9edf8",
 };
 
+const segmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
+
+/** 見た目の文字数で切る。「𠮷」や絵文字を途中で割らない */
+export const cutName = (name: string, max = NAME_MAX) =>
+  Array.from(segmenter.segment(name), (part) => part.segment)
+    .slice(0, max)
+    .join("");
+
 /** 呼び名。名前が空なら「あなた」 */
-export const displayName = (profile: Profile) => profile.name.trim().slice(0, NAME_MAX) || "あなた";
+export const displayName = (profile: Profile) => cutName(profile.name.trim()) || "あなた";
 
 const KEY = "profile";
 
@@ -105,7 +113,7 @@ export function parseProfile(raw: string | null): Profile {
     oneOf(value, list.map(([v]) => v), fallback);
   const color = (value: unknown, list: readonly string[], fallback: string) => oneOf(value, list, fallback);
   return {
-    name: typeof saved.name === "string" ? saved.name.slice(0, 20) : "",
+    name: typeof saved.name === "string" ? cutName(saved.name, 40) : "",
     style: choice(saved.style, HAIRS, defaultProfile.style),
     build: choice(saved.build, BUILDS, defaultProfile.build),
     glasses: choice(saved.glasses, GLASSES, defaultProfile.glasses),

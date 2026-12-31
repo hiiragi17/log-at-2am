@@ -6,6 +6,7 @@ import {
   BUILDS,
   CLOTHES,
   defaultProfile,
+  cutName,
   displayName,
   getProfile,
   GLASSES,
@@ -74,9 +75,13 @@ export function Setup() {
         aria-label="名前"
         placeholder="あなた"
         autoComplete="off"
-        maxLength={NAME_MAX}
         value={profile.name}
-        onChange={(e) => set({ name: e.target.value })}
+        // maxLength は「𠮷」や絵文字を2文字と数えるので使わない。日本語入力の途中では切らない
+        onChange={(e) => {
+          const composing = (e.nativeEvent as InputEvent).isComposing;
+          set({ name: composing ? e.target.value : cutName(e.target.value) });
+        }}
+        onCompositionEnd={(e) => set({ name: cutName(e.currentTarget.value) })}
       />
       <p className={styles.note}>{NAME_MAX}文字まで。物語の中で呼ばれます。</p>
 

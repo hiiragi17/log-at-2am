@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { defaultProfile, getProfile, NAME_MAX, subscribeProfile } from "@/lib/profile";
+import { defaultProfile, getProfile, cutName, subscribeProfile } from "@/lib/profile";
 import type { Story } from "@/story/schema";
 import { CAST, myLook } from "./cast";
 import { Portrait } from "./Portrait";
@@ -17,7 +17,7 @@ export function Prologue({ story }: { story: Story }) {
   const line = story.lines[index]!;
   const last = index === story.lines.length - 1;
 
-  const myName = profile.name.trim().slice(0, NAME_MAX);
+  const myName = cutName(profile.name.trim());
   // 名前を決めていない人は「新人さん」と呼ぶ。記号を含む名前でも、そのまま出す
   const text = line.text.replaceAll("{name}", () => myName || "新人");
 

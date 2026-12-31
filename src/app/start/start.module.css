@@ -41,6 +41,13 @@
   image-rendering: pixelated;
 }
 
+/* 横向きのスマホなど、高さが無い時は固定しない (選択肢が隠れて押せなくなる) */
+@media (max-height: 480px) {
+  .preview {
+    position: static;
+  }
+}
+
 .preview p {
   display: flex;
   gap: 8px;

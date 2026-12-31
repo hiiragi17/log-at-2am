@@ -103,3 +103,12 @@ test("眼鏡の色は、眼鏡をかけた時だけ選べる", () => {
   const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
   expect(titles[titles.indexOf("眼鏡") + 1]).toBe("眼鏡の色");
 });
+
+test("名前は見た目の文字数で数え、絵文字を途中で割らない", () => {
+  render(<Setup />);
+  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "名前" });
+  fireEvent.change(input, { target: { value: "あいうえおかき𠮷くけ" } });
+  expect(input.value).toBe("あいうえおかき𠮷");
+  fireEvent.change(input, { target: { value: "1234567👩‍💻9" } });
+  expect(input.value).toBe("1234567👩‍💻");
+});

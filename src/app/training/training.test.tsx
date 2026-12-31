@@ -69,8 +69,11 @@ test("外すと先輩が声をかけ、当たると次へ進んで当直に入�
 });
 
 test("問いの付け忘れや、選択肢に無い正解は読み込みで落とす", async () => {
-  const good = await loadTraining();
-  const [first, end] = good.steps;
+  const { title, steps } = await loadTraining();
+  const good = { title, steps };
+  const [first, end] = steps;
+  // 正しい形が通ることを先に確かめる。下の失敗が、ほかの理由で起きないように
+  expect(trainingSchema.safeParse(good).success).toBe(true);
   expect(trainingSchema.safeParse({ ...good, steps: [end, end] }).success).toBe(false);
   const bad = { ...first, question: { ...first!.question!, answer: "z" } };
   expect(trainingSchema.safeParse({ ...good, steps: [bad, end] }).success).toBe(false);

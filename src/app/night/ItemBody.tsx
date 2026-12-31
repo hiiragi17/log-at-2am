@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Item } from "./dutyState";
 import styles from "./night.module.css";
 
@@ -34,17 +35,20 @@ function LineChart({ values, max, labels, title, unit = "" }: Chart) {
   );
 }
 
-export function ItemBody({ body }: { body: Item["body"] }) {
+const ERROR_LINE = /error|errno|fatal/i;
+
+/** markErrors は研修用。当直では、手がかりが目立たないように色を付けない */
+export function ItemBody({ body, markErrors = false }: { body: Item["body"]; markErrors?: boolean }) {
   return (
     <div className={styles.blocks}>
       {body.map((block, i) => (
-        <BodyBlock key={i} body={block} />
+        <BodyBlock key={i} body={block} markErrors={markErrors} />
       ))}
     </div>
   );
 }
 
-function BodyBlock({ body }: { body: Block }) {
+function BodyBlock({ body, markErrors }: { body: Block; markErrors: boolean }) {
   switch (body.type) {
     case "text":
       return <p className={styles.text}>{body.text}</p>;
@@ -59,7 +63,12 @@ function BodyBlock({ body }: { body: Block }) {
       return (
         <pre>
           <span className={styles.command}>$ {body.command}</span>
-          {`\n${body.output}`}
+          {body.output.split("\n").map((line, i) => (
+            <Fragment key={i}>
+              {"\n"}
+              {markErrors && ERROR_LINE.test(line) ? <span className={styles.error}>{line}</span> : line}
+            </Fragment>
+          ))}
         </pre>
       );
     case "chart":

@@ -12,7 +12,7 @@ const id = z.string().regex(/^[a-z0-9-]+$/).max(64);
 const minutes = z.number().int().positive();
 
 /** 調べ先を開いた時の中身の1つ分。HTML は書かず、文字と数だけを持つ。 */
-const block = z.discriminatedUnion("type", [
+export const block = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("text"), text }),
   z.strictObject({ type: z.literal("chat"), from: text, time: text, text }),
   z.strictObject({ type: z.literal("terminal"), command: text, output: z.string() }),

@@ -21,7 +21,7 @@ afterEach(() => {
 
 const next = () => fireEvent.click(screen.getByRole("button", { name: "つづき" }));
 
-test("名前と顔を出しながら1つずつ進み、最後は当直へ", async () => {
+test("名前と顔を出しながら1つずつ進み、最後は研修へ", async () => {
   saveProfile({ ...defaultProfile, name: "$&みほん" });
   const story = await loadPrologue();
   render(<Prologue story={story} />);
@@ -38,14 +38,14 @@ test("名前と顔を出しながら1つずつ進み、最後は当直へ", asyn
 
   for (let i = 1; i < story.lines.length - 1; i++) next();
   expect(screen.queryByRole("button", { name: "つづき" })).toBeNull();
-  expect(screen.getByRole("link", { name: "当直をはじめる" }).getAttribute("href")).toBe("/night");
+  expect(screen.getByRole("link", { name: "先輩と練習する" }).getAttribute("href")).toBe("/training");
 });
 
 test("名前がなければ「新人」と呼び、途中で飛ばせる", async () => {
   render(<Prologue story={await loadPrologue()} />);
   next();
   expect(screen.getByText("新人さん、これは見本のせりふです。")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "会話を飛ばす" }).getAttribute("href")).toBe("/night");
+  expect(screen.getByRole("link", { name: "会話を飛ばす" }).getAttribute("href")).toBe("/training");
 });
 
 test("Enter か Space でも進み、ボタンの上では二重に進まない", async () => {

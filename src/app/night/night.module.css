@@ -162,6 +162,10 @@
   color: #6fd8b6;
 }
 
+.error {
+  color: #ff8a80;
+}
+
 .memo {
   padding: 0;
   list-style: none;

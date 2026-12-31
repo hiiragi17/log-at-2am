@@ -5,10 +5,10 @@ import { z } from "zod";
  * 本文の {name} は、遊ぶ人の名前に置き換わる。
  */
 
-const text = z.string().min(1).max(400);
+export const text = z.string().min(1).max(400);
 
 /** その場面で絵に起きること。書かなければ、前の人の並びのまま */
-const scene = z.enum(["door", "bristle", "erase", "leave", "return", "note"]).optional();
+export const scene = z.enum(["door", "bristle", "erase", "leave", "return", "note"]).optional();
 
 const line = z.discriminatedUnion("who", [
   // 登場人物のせりふ

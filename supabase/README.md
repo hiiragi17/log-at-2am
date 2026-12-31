@@ -6,7 +6,7 @@
 | `progress` | 夜ごとの最高点、前回の結果、クリア日時 | 本人の行だけ |
 | `nights` | 夜の公開側 (知らせ、調べ先、選択肢など) | サーバー (`service_role`) だけ |
 | `night_answers` | 正解、解説、直した後の手がかり | サーバー (`service_role`) だけ |
-| `stories` | 夜の外の会話 (`id` が `prologue` の行がプロローグ) | サーバー (`service_role`) だけ |
+| `stories` | 夜の外の会話 (`id` が `prologue` の行がプロローグ、`training` の行が研修) | サーバー (`service_role`) だけ |
 
 ## 本番に反映する
 
@@ -38,7 +38,7 @@ commit;
 
 ## 本物の会話を入れる
 
-`stories` に、`id` と `content` の行を作る。形は `src/story/schema.ts`、見本は `src/story/sample/`。行がない間は見本が出る。本物の文章はコミットしない。
+`stories` に、`id` と `content` の行を作る。形はプロローグが `src/story/schema.ts`、研修が `src/story/training.ts`、見本は `src/story/sample/`。研修の行には正解が入る。行がない間は見本が出る。本物の文章はコミットしない。
 
 ## テスト
 

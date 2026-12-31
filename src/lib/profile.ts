@@ -126,7 +126,8 @@ let cache: { raw: string | null; profile: Profile } = { raw: null, profile: defa
 
 function read() {
   try {
-    return localStorage.getItem(KEY) ?? memory;
+    // memory があるのは、直前の書き込みに失敗した時。古い保存値より新しい
+    return memory ?? localStorage.getItem(KEY);
   } catch {
     return memory;
   }

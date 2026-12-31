@@ -1,6 +1,27 @@
+/* 画面の高さいっぱいに使い、ボタンを下に置いて親指で押せるようにする */
 .prologue {
+  display: flex;
+  flex-direction: column;
   max-width: 480px;
+  min-height: calc(100dvh - 48px);
   margin: 0 auto;
+}
+
+.stage {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid #56678f;
+  border-radius: 8px;
+  image-rendering: pixelated;
+}
+
+.bottom {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-top: 8px;
+  background: var(--bg);
 }
 
 .prologue h1 {
@@ -16,8 +37,12 @@
 
 /* せりふの長さで、ボタンの位置が動かないようにする */
 .scene {
-  min-height: 220px;
+  min-height: 160px;
   padding-top: 16px;
+  /* 言葉の切れ目で折り返す (auto-phrase が無いブラウザでは、行の長さをそろえるだけ) */
+  line-break: strict;
+  word-break: auto-phrase;
+  text-wrap: balance;
 }
 
 .say {
@@ -55,7 +80,7 @@
 }
 
 .narration {
-  margin: 24px 0;
+  margin: 16px 0;
   text-align: center;
 }
 
@@ -107,4 +132,20 @@
 
 .skip {
   text-align: center;
+}
+
+/* PC は、ゲームの画面のように中央へ大きく置く */
+@media (min-width: 768px) {
+  .prologue {
+    max-width: 720px;
+    min-height: 0;
+  }
+
+  .scene {
+    font-size: 18px;
+  }
+
+  .bottom {
+    position: static;
+  }
 }

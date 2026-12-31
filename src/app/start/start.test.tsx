@@ -43,6 +43,8 @@ test("名前が空なら「あなた」と呼び、始める先はプロロー�
 });
 
 test("保存できない端末でも選べる", () => {
+  // 途中から書けなくなっても、前の保存値には戻らない
+  localStorage.setItem("profile", JSON.stringify(defaultProfile));
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new Error("quota");
   });

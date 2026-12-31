@@ -7,15 +7,19 @@ import { z } from "zod";
 
 const text = z.string().min(1).max(400);
 
+/** その場面で絵に起きること。書かなければ、前の人の並びのまま */
+const scene = z.enum(["door", "bristle", "erase", "leave", "return", "note"]).optional();
+
 const line = z.discriminatedUnion("who", [
   // 登場人物のせりふ
   z.strictObject({
     who: z.enum(["you", "senpai", "tanaka", "support", "log"]),
     mood: z.enum(["calm", "smile", "sleepy", "surprise", "sad"]),
     text,
+    scene,
   }),
   // 地の文、画面の記録、紙切れ
-  z.strictObject({ who: z.enum(["narration", "record", "paper"]), text }),
+  z.strictObject({ who: z.enum(["narration", "record", "paper"]), text, scene }),
 ]);
 
 export const storySchema = z.strictObject({

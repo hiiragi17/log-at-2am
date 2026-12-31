@@ -24,7 +24,7 @@ const HEAD = [5, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 9, 8,
 export const CX = 64;
 export const TOP = 25;
 
-function room(rect: Rect, t: number) {
+export function room(rect: Rect, t: number) {
   rect(0, 0, WIDTH, 62, "#1a2447");
   rect(0, 62, WIDTH, 18, "#28345e");
   rect(0, 62, WIDTH, 1, "#4a5c8e");

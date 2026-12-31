@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defaultProfile, saveProfile } from "@/lib/profile";
 import { loadPrologue } from "@/story/load";
 import { Prologue } from "./Prologue";
+import { drawStage, sceneAt } from "./stage";
 
 // 中身は作り物の見本。手元に鍵があっても、DB は読まない
 beforeEach(() => {
@@ -45,4 +46,33 @@ test("名前がなければ「新人」と呼び、途中で飛ばせる", async
   next();
   expect(screen.getByText("新人さん、これは見本のせりふです。")).toBeTruthy();
   expect(screen.getByRole("link", { name: "会話を飛ばす" }).getAttribute("href")).toBe("/night");
+});
+
+test("Enter か Space でも進み、ボタンの上では二重に進まない", async () => {
+  render(<Prologue story={await loadPrologue()} />);
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(screen.getByText("2 / 6")).toBeTruthy();
+  fireEvent.keyDown(window, { key: " " });
+  expect(screen.getByText("3 / 6")).toBeTruthy();
+  fireEvent.keyDown(screen.getByRole("button", { name: "つづき" }), { key: "Enter" });
+  expect(screen.getByText("3 / 6")).toBeTruthy();
+});
+
+test("舞台には出てきた人が並び、出ていくといなくなる", () => {
+  const say = { who: "senpai", mood: "calm", text: "見本" } as const;
+  const story = {
+    title: "見本",
+    lines: [{ who: "narration", text: "見本" } as const, say, { who: "narration", text: "見本", scene: "leave" } as const, say],
+  };
+  expect([0, 1, 2, 3].map((i) => sceneAt(story, i).people)).toEqual([["you"], ["you", "senpai"], ["you"], ["you", "senpai"]]);
+});
+
+test("場面ごとに絵が変わる", () => {
+  const picture = (event: Parameters<typeof drawStage>[1]["event"]) => {
+    const cells: string[] = [];
+    drawStage((...cell) => cells.push(cell.join()), { people: [], event }, {}, null, 1);
+    return cells.join(";");
+  };
+  const events = [undefined, "door", "bristle", "erase", "note"] as const;
+  expect(new Set(events.map(picture)).size).toBe(events.length);
 });

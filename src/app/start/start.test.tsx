@@ -1,16 +1,21 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defaultProfile, parseProfile } from "@/lib/profile";
+import { draw } from "./draw";
 import { Setup } from "./Setup";
 
+// jsdom は canvas を描けない
+beforeEach(() => void vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null));
 afterEach(() => {
   cleanup();
   localStorage.clear();
   vi.restoreAllMocks();
 });
 
-const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
-const pressed = (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed");
+const button = (name: string, group?: string) =>
+  group ? within(screen.getByRole("group", { name: group })).getByRole("button", { name }) : screen.getByRole("button", { name });
+const press = (name: string, group?: string) => fireEvent.click(button(name, group));
+const pressed = (name: string, group?: string) => button(name, group).getAttribute("aria-pressed");
 const nameInput = () => screen.getByRole("textbox", { name: "名前" }) as HTMLInputElement;
 
 test("名前と見た目は、開き直しても残る", () => {
@@ -18,6 +23,8 @@ test("名前と見た目は、開き直しても残る", () => {
   fireEvent.change(nameInput(), { target: { value: "みほん" } });
   press("ボブ");
   press("服の色 2");
+  press("丸", "眼鏡");
+  press("パーカー", "服");
   cleanup();
 
   render(<Setup />);
@@ -25,6 +32,8 @@ test("名前と見た目は、開き直しても残る", () => {
   expect(screen.getByText("みほん")).toBeTruthy();
   expect(pressed("ボブ")).toBe("true");
   expect(pressed("服の色 2")).toBe("true");
+  expect(pressed("丸", "眼鏡")).toBe("true");
+  expect(pressed("パーカー", "服")).toBe("true");
 });
 
 test("名前が空なら「あなた」と呼び、始める先は当直の画面", () => {
@@ -46,4 +55,28 @@ test("壊れた保存値や知らない色は、はじめの姿にする", () =>
   expect(parseProfile("{")).toEqual(defaultProfile);
   expect(parseProfile("null")).toEqual(defaultProfile);
   expect(parseProfile(JSON.stringify({ name: 1, style: "x", hair: "red" }))).toEqual(defaultProfile);
+});
+
+test("選んだ内容は絵に出る", () => {
+  const picture = (change: Partial<typeof defaultProfile>) => {
+    const cells: string[] = [];
+    draw((...cell) => cells.push(cell.join()), { ...defaultProfile, ...change }, 4);
+    return cells.join(";");
+  };
+  const base = picture({});
+  const changes: Partial<typeof defaultProfile>[] = [
+    { style: "bob" },
+    { style: "long" },
+    { style: "tail" },
+    { glasses: "round" },
+    { glasses: "square" },
+    { item: "headphones" },
+    { item: "ribbon" },
+    { wear: "hoodie" },
+    { wear: "shirt" },
+    { mood: "calm" },
+    { mood: "sleepy" },
+    { cloth: "#7fc8ff" },
+  ];
+  expect(new Set([base, ...changes.map(picture)]).size).toBe(changes.length + 1);
 });

@@ -10,6 +10,30 @@ export const HAIRS = [
   ["tail", "結び"],
 ] as const;
 
+export const GLASSES = [
+  ["none", "なし"],
+  ["round", "丸"],
+  ["square", "四角"],
+] as const;
+
+export const ITEMS = [
+  ["none", "なし"],
+  ["headphones", "ヘッドホン"],
+  ["ribbon", "リボン"],
+] as const;
+
+export const CLOTHES = [
+  ["tee", "Tシャツ"],
+  ["hoodie", "パーカー"],
+  ["shirt", "シャツ"],
+] as const;
+
+export const MOODS = [
+  ["smile", "にこにこ"],
+  ["calm", "おちつき"],
+  ["sleepy", "ねむそう"],
+] as const;
+
 export const PALETTE = {
   hair: ["#3b2f2f", "#6b4a2b", "#c8893a", "#22263a", "#8a3f52", "#c9c9d6"],
   skin: ["#f6d3b3", "#f2c9a0", "#e8b58c", "#c68a62"],
@@ -19,9 +43,30 @@ export const PALETTE = {
 export const NAME_MAX = 8;
 
 export type Hair = (typeof HAIRS)[number][0];
-export type Profile = { name: string; style: Hair; hair: string; skin: string; cloth: string };
+type Value<T extends readonly (readonly [string, string])[]> = T[number][0];
+export type Profile = {
+  name: string;
+  style: Hair;
+  glasses: Value<typeof GLASSES>;
+  item: Value<typeof ITEMS>;
+  wear: Value<typeof CLOTHES>;
+  mood: Value<typeof MOODS>;
+  hair: string;
+  skin: string;
+  cloth: string;
+};
 
-export const defaultProfile: Profile = { name: "", style: "short", hair: "#3b2f2f", skin: "#f2c9a0", cloth: "#ffb547" };
+export const defaultProfile: Profile = {
+  name: "",
+  style: "short",
+  glasses: "none",
+  item: "none",
+  wear: "tee",
+  mood: "smile",
+  hair: "#3b2f2f",
+  skin: "#f2c9a0",
+  cloth: "#ffb547",
+};
 
 /** 呼び名。名前が空なら「あなた」 */
 export const displayName = (profile: Profile) => profile.name.trim().slice(0, NAME_MAX) || "あなた";
@@ -37,14 +82,21 @@ export function parseProfile(raw: string | null): Profile {
   } catch {
     // 壊れていたら、はじめの姿にする
   }
-  const oneOf = <T extends string>(value: unknown, list: readonly T[], fallback: string) =>
+  const oneOf = <T extends string>(value: unknown, list: readonly T[], fallback: T): T =>
     list.find((v) => v === value) ?? fallback;
+  const choice = <T extends string>(value: unknown, list: readonly (readonly [T, string])[], fallback: T) =>
+    oneOf(value, list.map(([v]) => v), fallback);
+  const color = (value: unknown, list: readonly string[], fallback: string) => oneOf(value, list, fallback);
   return {
     name: typeof saved.name === "string" ? saved.name.slice(0, 20) : "",
-    style: oneOf(saved.style, HAIRS.map(([v]) => v), defaultProfile.style) as Hair,
-    hair: oneOf(saved.hair, PALETTE.hair, defaultProfile.hair),
-    skin: oneOf(saved.skin, PALETTE.skin, defaultProfile.skin),
-    cloth: oneOf(saved.cloth, PALETTE.cloth, defaultProfile.cloth),
+    style: choice(saved.style, HAIRS, defaultProfile.style),
+    glasses: choice(saved.glasses, GLASSES, defaultProfile.glasses),
+    item: choice(saved.item, ITEMS, defaultProfile.item),
+    wear: choice(saved.wear, CLOTHES, defaultProfile.wear),
+    mood: choice(saved.mood, MOODS, defaultProfile.mood),
+    hair: color(saved.hair, PALETTE.hair, defaultProfile.hair),
+    skin: color(saved.skin, PALETTE.skin, defaultProfile.skin),
+    cloth: color(saved.cloth, PALETTE.cloth, defaultProfile.cloth),
   };
 }
 

@@ -23,29 +23,34 @@
   font: inherit;
 }
 
-.profile {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  padding: 12px;
+/* 下の選択肢を選びながら姿が見えるように、上に残す */
+.preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  overflow: hidden;
   border: 1px solid #56678f;
   border-radius: 8px;
   background: #1c2540;
+  box-shadow: 0 0 0 6px var(--bg);
 }
 
-.profile p {
-  margin: 0;
-}
-
-.profile small {
+.stage {
   display: block;
-  color: #9eaaca;
+  width: 100%;
+  image-rendering: pixelated;
 }
 
-.face {
-  flex: none;
-  width: 72px;
-  height: 72px;
+.preview p {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  padding: 4px 12px;
+}
+
+.preview small {
+  color: #9eaaca;
 }
 
 .note {

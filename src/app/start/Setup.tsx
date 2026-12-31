@@ -3,17 +3,21 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import {
+  CLOTHES,
   defaultProfile,
   displayName,
   getProfile,
+  GLASSES,
   HAIRS,
+  ITEMS,
+  MOODS,
   NAME_MAX,
   PALETTE,
   saveProfile,
   subscribeProfile,
   type Profile,
 } from "@/lib/profile";
-import { Face } from "./Face";
+import { Portrait } from "./Portrait";
 import styles from "./start.module.css";
 
 const COLORS = [
@@ -22,14 +26,22 @@ const COLORS = [
   ["cloth", "服の色"],
 ] as const;
 
+const CHOICES = [
+  ["mood", "表情", MOODS],
+  ["style", "髪型", HAIRS],
+  ["glasses", "眼鏡", GLASSES],
+  ["item", "小物", ITEMS],
+  ["wear", "服", CLOTHES],
+] as const;
+
 export function Setup() {
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
   const set = (change: Partial<Profile>) => saveProfile({ ...getProfile(), ...change });
 
   return (
     <>
-      <div className={styles.profile}>
-        <Face profile={profile} label="あなたの姿" className={styles.face} />
+      <div className={styles.preview}>
+        <Portrait profile={profile} />
         <p>
           <b>{displayName(profile)}</b>
           <small>新人当直</small>
@@ -48,14 +60,18 @@ export function Setup() {
       />
       <p className={styles.note}>{NAME_MAX}文字まで。物語の中で呼ばれます。</p>
 
-      <h2>髪型</h2>
-      <div className={styles.picks}>
-        {HAIRS.map(([value, name]) => (
-          <button key={value} type="button" aria-pressed={profile.style === value} onClick={() => set({ style: value })}>
-            {name}
-          </button>
-        ))}
-      </div>
+      {CHOICES.map(([key, title, list]) => (
+        <section key={key}>
+          <h2>{title}</h2>
+          <div className={styles.picks} role="group" aria-label={title}>
+            {list.map(([value, name]) => (
+              <button key={value} type="button" aria-pressed={profile[key] === value} onClick={() => set({ [key]: value })}>
+                {name}
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
 
       {COLORS.map(([key, title]) => (
         <section key={key}>

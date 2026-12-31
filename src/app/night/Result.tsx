@@ -35,8 +35,9 @@ export function Result({ clear, state, onAgain }: Props) {
       <p className={styles.text}>{clear.takeaway}</p>
       <h2>手がかりの振り返り</h2>
       <ul className={styles.memo}>
-        {clear.review.map((r) => (
-          <li key={r.name}>
+        {clear.review.map((r, i) => (
+          <li key={i}>
+            {r.section && r.section !== clear.review[i - 1]?.section && <h3>{r.section}</h3>}
             <small>{r.items.some((id) => state.seen.includes(id)) ? "調べた" : "見落とし"}</small>
             <strong>{r.name}</strong>
             <p className={styles.text}>{r.why}</p>

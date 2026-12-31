@@ -10,13 +10,15 @@ const text = z.string().min(1);
 const id = z.string().regex(/^[a-z0-9-]+$/);
 const minutes = z.number().int().positive();
 
-/** 調べ先を開いた時の中身。HTML は書かず、文字と数だけを持つ。 */
-const body = z.discriminatedUnion("type", [
+/** 調べ先を開いた時の中身の1つ分。HTML は書かず、文字と数だけを持つ。 */
+const block = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("text"), text }),
   z.strictObject({ type: z.literal("chat"), from: text, time: text, text }),
   z.strictObject({ type: z.literal("terminal"), command: text, output: z.string() }),
   z.strictObject({
     type: z.literal("chart"),
+    title: text.optional(),
+    unit: text.optional(),
     values: z.array(z.number().nonnegative()).min(2),
     max: z.number().positive(),
     labels: z.array(z.tuple([z.number().int().nonnegative(), text])),
@@ -29,6 +31,9 @@ const body = z.discriminatedUnion("type", [
     });
   }),
 ]);
+
+/** 1つだけ書くか、上から順に並べる。読んだ後はいつも配列になる */
+const body = z.preprocess((v) => (Array.isArray(v) ? v : [v]), z.array(block).min(1));
 
 const item = z.strictObject({
   id,
@@ -88,7 +93,7 @@ export const nightSecretSchema = z.strictObject({
   clear: z.strictObject({
     story: text,
     takeaway: text,
-    review: z.array(z.strictObject({ items: z.array(id).min(1), name: text, why: text })).min(1),
+    review: z.array(z.strictObject({ /** 同じ見出しが続く所は、まとめて表示する */ section: text.optional(), items: z.array(id).min(1), name: text, why: text })).min(1),
     talk: z.array(talkLine).min(1),
     page: text,
     line: text,

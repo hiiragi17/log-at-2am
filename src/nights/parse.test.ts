@@ -83,3 +83,13 @@ test("グラフの値と添字は、範囲の中だけ", () => {
   Object.assign(d.night.items[0]!, { body: { type: "chart", values: [1, 20], max: 10, labels: [[6, "2:00"]] } });
   expect(() => parse(d)).toThrow(/values\.1: max を超えている[\s\S]*labels\.0: values の外を指している/);
 });
+
+test("調べ先の中身は、1つでも複数でも配列になる", () => {
+  const d = data();
+  const one = { type: "text", text: "見本" };
+  Object.assign(d.night.items[0]!, { body: one });
+  Object.assign(d.night.items[1]!, { body: [one, one] });
+  expect(parse(d).night.items.map((i) => i.body.length).slice(0, 2)).toEqual([1, 2]);
+  Object.assign(d.night.items[0]!, { body: [] });
+  expect(() => parse(d)).toThrow("items.0.body");
+});

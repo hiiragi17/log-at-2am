@@ -50,7 +50,7 @@ export function Training({ training }: { training: PublicTraining }) {
 
       {step.show.length > 0 && (
         <div className={`${night.body} ${styles.screen}`}>
-          <ItemBody body={step.show} />
+          <ItemBody body={step.show} markErrors />
         </div>
       )}
 

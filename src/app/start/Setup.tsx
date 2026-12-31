@@ -91,7 +91,7 @@ export function Setup() {
         </section>
       ))}
 
-      <Link href="/night" className={styles.go}>
+      <Link href="/prologue" className={styles.go}>
         この姿で始める
       </Link>
       <p className={styles.note}>名前は空のままでも始められます。名前と見た目は、この端末にだけ保存します。</p>

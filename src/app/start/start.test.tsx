@@ -36,10 +36,10 @@ test("名前と見た目は、開き直しても残る", () => {
   expect(pressed("パーカー", "服")).toBe("true");
 });
 
-test("名前が空なら「あなた」と呼び、始める先は当直の画面", () => {
+test("名前が空なら「あなた」と呼び、始める先はプロローグ", () => {
   render(<Setup />);
   expect(screen.getByText("あなた")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "この姿で始める" }).getAttribute("href")).toBe("/night");
+  expect(screen.getByRole("link", { name: "この姿で始める" }).getAttribute("href")).toBe("/prologue");
 });
 
 test("保存できない端末でも選べる", () => {

@@ -8,7 +8,7 @@ import { catSleepy } from "../title/sprites";
 export const WIDTH = 128;
 export const HEIGHT = 80;
 
-type Rect = (x: number, y: number, w: number, h: number, color: string) => void;
+export type Rect = (x: number, y: number, w: number, h: number, color: string) => void;
 
 /** 影と光の色。1より小さいと暗く、大きいと明るい */
 export function shade(hex: string, factor: number) {
@@ -16,10 +16,13 @@ export function shade(hex: string, factor: number) {
   return `#${[1, 3, 5].map((i) => part(i).toString(16).padStart(2, "0")).join("")}`;
 }
 
+// 目の上の位置と高さ
+const EYES: Record<Mood, [number, number]> = { smile: [9, 4], calm: [10, 3], sleepy: [11, 2], surprise: [8, 5], sad: [10, 3] };
+
 // 頭の丸み。上の行から順の、中心から端までの幅
 const HEAD = [5, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 9, 8, 6];
-const CX = 64;
-const TOP = 25;
+export const CX = 64;
+export const TOP = 25;
 
 function room(rect: Rect, t: number) {
   rect(0, 0, WIDTH, 62, "#1a2447");
@@ -52,7 +55,12 @@ function room(rect: Rect, t: number) {
   rect(CX - 14, 71, 28, 6, "#34426f");
 }
 
-function person(rect: Rect, p: Profile, t: number) {
+/** 物語の中では、選べる表情のほかに驚きと悲しみがある */
+export type Mood = Profile["mood"] | "surprise" | "sad";
+export type Look = Omit<Profile, "name" | "mood"> & { mood: Mood };
+
+/** 立ち姿。中心が CX、頭の上が TOP のあたり */
+export function person(rect: Rect, p: Look, t: number) {
   const bob = Math.floor(t * 1.4) % 2;
   const y = TOP + bob;
   const blink = t % 3.2 > 3.05;
@@ -121,10 +129,15 @@ function person(rect: Rect, p: Profile, t: number) {
   /* 目、ほお、口 */
   [-7, 4].forEach((dx) => {
     if (blink) return rect(CX + dx, y + 11, 3, 1, line);
-    const [top, height] = p.mood === "sleepy" ? [11, 2] : p.mood === "calm" ? [10, 3] : [9, 4];
+    const [top, height] = EYES[p.mood];
     rect(CX + dx, y + top, 3, height, line);
     if (p.mood === "sleepy") rect(CX + dx, y + 10, 3, 1, skinDark);
     else rect(CX + dx, y + top, 1, 1, "#ffffff");
+    // 下がり眉
+    if (p.mood === "sad") {
+      rect(CX + dx + (dx < 0 ? 1 : 0), y + 8, 2, 1, line);
+      rect(CX + dx + (dx < 0 ? 3 : -1), y + 7, 1, 1, line);
+    }
   });
   rect(CX - 9, y + 14, 3, 1, "#ff9e9e");
   rect(CX + 6, y + 14, 3, 1, "#ff9e9e");
@@ -134,6 +147,12 @@ function person(rect: Rect, p: Profile, t: number) {
     rect(CX + 2, y + 15, 1, 1, mouth);
     rect(CX - 2, y + 16, 4, 1, mouth);
   } else if (p.mood === "calm") rect(CX - 2, y + 15, 4, 1, mouth);
+  else if (p.mood === "surprise") rect(CX - 2, y + 15, 4, 3, mouth);
+  else if (p.mood === "sad") {
+    rect(CX - 2, y + 15, 4, 1, mouth);
+    rect(CX - 3, y + 16, 1, 1, mouth);
+    rect(CX + 2, y + 16, 1, 1, mouth);
+  }
   else rect(CX - 1, y + 15, 2, 2, mouth);
 
   /* 前髪 */

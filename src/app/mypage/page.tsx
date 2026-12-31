@@ -18,7 +18,7 @@ export default async function Page() {
 
   return (
     <main className={styles.start}>
-      {saved && <SyncProfile profile={saved} />}
+      {user && <SyncProfile owner={user.userId} profile={saved} />}
       <MyPage cleared={user ? await hasCleared(user, 1) : false} email={user?.email ?? null} />
     </main>
   );

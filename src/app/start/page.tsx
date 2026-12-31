@@ -22,7 +22,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
     <main className={styles.start}>
       <p>{edit ? <Link href="/mypage">← マイページへ</Link> : <Link href="/">← トップへ</Link>}</p>
       <h1>今夜の当直は、どんな人？</h1>
-      {saved && <SyncProfile profile={saved} />}
+      {user && <SyncProfile owner={user.userId} profile={saved} />}
       <Setup edit={edit} />
     </main>
   );

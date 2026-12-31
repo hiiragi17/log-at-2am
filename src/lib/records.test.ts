@@ -16,7 +16,7 @@ test("知っている値だけを保存し、空の名前は「あなた」に�
   expect(await writeProfile(user, { name: " ", style: "x", extra: "y".repeat(5000) })).toBe(true);
   const { name, ...avatar } = defaultProfile;
   expect(name).toBe("");
-  expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "u1", name: "あなた", avatar }));
+  expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "u1", name: "あなた", avatar: { ...avatar, noName: true } }));
 });
 
 test("表に入らないほど長い名前は、文字の途中で割らずに減らす", async () => {
@@ -27,6 +27,8 @@ test("表に入らないほど長い名前は、文字の途中で割らずに�
 
 test("保存した姿を読む。無ければ null", async () => {
   expect(await loadSavedProfile(userWith().user)).toBeNull();
-  const saved = await loadSavedProfile(userWith({ name: "あなた", avatar: { style: "bob" } }).user);
+  const saved = await loadSavedProfile(userWith({ name: "あなた", avatar: { style: "bob", noName: true } }).user);
   expect(saved).toEqual({ ...defaultProfile, style: "bob" });
+  const named = await loadSavedProfile(userWith({ name: "あなた", avatar: { noName: false } }).user);
+  expect(named?.name).toBe("あなた");
 });

@@ -158,6 +158,19 @@ export function saveProfile(profile: Profile) {
   listeners.forEach((listener) => listener());
 }
 
+const OWNER = "profile-owner";
+
+/** 端末の保存値が別の人のものなら、はじめの姿に戻す。持ち主が分からない値は引き継ぐ */
+export function claimProfile(owner: string) {
+  try {
+    const before = localStorage.getItem(OWNER);
+    if (before && before !== owner) saveProfile(defaultProfile);
+    localStorage.setItem(OWNER, owner);
+  } catch {
+    // localStorage が使えない端末には、前の人の値も残らない
+  }
+}
+
 export function subscribeProfile(listener: () => void) {
   listeners.add(listener);
   return () => void listeners.delete(listener);

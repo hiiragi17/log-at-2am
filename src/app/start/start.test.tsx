@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { defaultProfile, parseProfile } from "@/lib/profile";
+import { claimProfile, defaultProfile, getProfile, parseProfile, saveProfile } from "@/lib/profile";
 import { draw } from "./draw";
 import { Setup } from "./Setup";
 
@@ -57,6 +57,22 @@ test("マイページから直した時は、マイページに戻る", async ()
   render(<Setup edit />);
   press("この姿に直す");
   await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/mypage"));
+});
+
+test("保存中は選び直せない", async () => {
+  saveMyProfile.mockReturnValue(new Promise(() => {}));
+  render(<Setup />);
+  press("この姿で始める");
+  await vi.waitFor(() => expect(nameInput().matches(":disabled")).toBe(true));
+  expect(button("長め").matches(":disabled")).toBe(true);
+});
+
+test("別の人がログインしたら、前の人の姿は使わない", () => {
+  saveProfile({ ...defaultProfile, name: "みほん" });
+  claimProfile("a");
+  expect(getProfile().name).toBe("みほん");
+  claimProfile("b");
+  expect(getProfile()).toEqual(defaultProfile);
 });
 
 test("保存できなければ、進まずに知らせる", async () => {

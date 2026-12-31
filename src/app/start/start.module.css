@@ -126,3 +126,10 @@
   color: #e9edf8;
   text-decoration: none;
 }
+
+.fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

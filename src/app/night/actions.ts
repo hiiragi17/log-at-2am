@@ -13,8 +13,8 @@ export async function submitAnswer(version: string, input: AnswerInput) {
   const night = await loadNight();
   if (night.version !== version) return { kind: "stale" } as const;
   const verdict = judge(night.secret, answer);
-  if (verdict.kind === "cleared" && user) await writeCleared(user, 1);
-  return verdict;
+  if (verdict.kind !== "cleared") return verdict;
+  return { ...verdict, saved: user ? await writeCleared(user, 1) : true };
 }
 
 /** 夜が変わっていたら null */

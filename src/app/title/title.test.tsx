@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { NightScene } from "./NightScene";
 import { logAt, LOOP, STILL } from "./scene";
@@ -85,9 +85,8 @@ test("表示している間の設定の切り替えにも合わせる", () => {
   expect(fillRect.mock.calls.length).toBeGreaterThan(painted);
 });
 
-test("はじめからは名前を決める画面へ進み、つづきからは準備中と知らせる", () => {
-  render(<TitleMenu />);
+test("ログインが要らない時は、はじめからは名前の画面へ、つづきからはマイページへ", () => {
+  render(<TitleMenu login={false} />);
   expect(screen.getByRole("link", { name: "はじめから" }).getAttribute("href")).toBe("/start");
-  fireEvent.click(screen.getByRole("button", { name: "つづきから" }));
-  expect(screen.getByRole("status").textContent).toBe("記録の保存は準備中です。");
+  expect(screen.getByRole("link", { name: "つづきから" }).getAttribute("href")).toBe("/mypage");
 });

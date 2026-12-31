@@ -4,12 +4,19 @@ import { defaultProfile, parseProfile } from "@/lib/profile";
 import { draw } from "./draw";
 import { Setup } from "./Setup";
 
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+const saveMyProfile = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("./actions", () => ({ saveMyProfile }));
+
 // jsdom は canvas を描けない
 beforeEach(() => void vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null));
 afterEach(() => {
   cleanup();
   localStorage.clear();
   vi.restoreAllMocks();
+  router.push.mockReset();
+  saveMyProfile.mockReset();
 });
 
 const button = (name: string, group?: string) =>
@@ -36,10 +43,28 @@ test("名前と見た目は、開き直しても残る", () => {
   expect(pressed("パーカー", "服")).toBe("true");
 });
 
-test("名前が空なら「あなた」と呼び、始める先はプロローグ", () => {
+test("名前が空なら「あなた」と呼び、保存してからプロローグへ", async () => {
+  saveMyProfile.mockResolvedValue({ ok: true });
   render(<Setup />);
   expect(screen.getByText("あなた")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "この姿で始める" }).getAttribute("href")).toBe("/prologue");
+  press("この姿で始める");
+  await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/prologue"));
+  expect(saveMyProfile).toHaveBeenCalledWith(defaultProfile);
+});
+
+test("マイページから直した時は、マイページに戻る", async () => {
+  saveMyProfile.mockResolvedValue({ ok: true });
+  render(<Setup edit />);
+  press("この姿に直す");
+  await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/mypage"));
+});
+
+test("保存できなければ、進まずに知らせる", async () => {
+  saveMyProfile.mockResolvedValue({ ok: false });
+  render(<Setup />);
+  press("この姿で始める");
+  expect((await screen.findByRole("alert")).textContent).toContain("保存できませんでした");
+  expect(router.push).not.toHaveBeenCalled();
 });
 
 test("保存できない端末でも選べる", () => {

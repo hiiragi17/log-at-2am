@@ -85,13 +85,13 @@ export function Training({ training, version }: { training: PublicTraining; vers
           </>
         )}
         {last && (
-          <Link href="/night" className={styles.go}>
-            当直をはじめる
+          <Link href="/mypage" className={styles.go}>
+            マイページへ
           </Link>
         )}
         {!last && (
           <p className={styles.skip}>
-            <Link href="/night">研修を飛ばす</Link>
+            <Link href="/mypage">研修を飛ばす</Link>
           </p>
         )}
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { Fragment, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { Fragment, useState, useSyncExternalStore, useTransition } from "react";
 import {
   BUILDS,
   CLOTHES,
@@ -19,6 +19,7 @@ import {
   subscribeProfile,
   type Profile,
 } from "@/lib/profile";
+import { saveMyProfile } from "./actions";
 import { Portrait } from "./Portrait";
 import styles from "./start.module.css";
 
@@ -37,9 +38,24 @@ const CHOICES = [
   ["wear", "服", CLOTHES],
 ] as const;
 
-export function Setup() {
+/** edit はマイページからの直し */
+export function Setup({ edit = false }: { edit?: boolean }) {
+  const router = useRouter();
+  const [saving, startSaving] = useTransition();
+  const [failed, setFailed] = useState(false);
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
   const set = (change: Partial<Profile>) => saveProfile({ ...getProfile(), ...change });
+
+  const go = () =>
+    startSaving(async () => {
+      setFailed(false);
+      try {
+        if ((await saveMyProfile(getProfile())).ok) router.push(edit ? "/mypage" : "/prologue");
+        else setFailed(true);
+      } catch {
+        setFailed(true);
+      }
+    });
 
   const colors = (key: keyof typeof PALETTE, title: string) => (
     <section key={key}>
@@ -104,10 +120,11 @@ export function Setup() {
 
       {COLORS.map(([key, title]) => colors(key, title))}
 
-      <Link href="/prologue" className={styles.go}>
-        この姿で始める
-      </Link>
-      <p className={styles.note}>名前は空のままでも始められます。名前と見た目は、この端末にだけ保存します。</p>
+      {failed && <p role="alert">保存できませんでした。もう一度押してください。</p>}
+      <button type="button" className={styles.go} disabled={saving} onClick={go}>
+        {edit ? "この姿に直す" : "この姿で始める"}
+      </button>
+      <p className={styles.note}>名前は空のままでも始められます。名前と見た目は、後からマイページで変えられます。</p>
     </>
   );
 }

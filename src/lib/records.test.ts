@@ -1,0 +1,32 @@
+// @vitest-environment node
+import { expect, test, vi } from "vitest";
+import { defaultProfile } from "./profile";
+import { loadSavedProfile, writeProfile } from "./records";
+import type { User } from "./supabase/auth";
+
+const userWith = (row: unknown = null) => {
+  const upsert = vi.fn(async () => ({ error: null }));
+  const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: row, error: null }) };
+  const user = { userId: "u1", email: "", supabase: { from: () => ({ ...query, upsert }) } } as unknown as User;
+  return { user, upsert };
+};
+
+test("知っている値だけを保存し、空の名前は「あなた」にする", async () => {
+  const { user, upsert } = userWith();
+  expect(await writeProfile(user, { name: " ", style: "x", extra: "y".repeat(5000) })).toBe(true);
+  const { name, ...avatar } = defaultProfile;
+  expect(name).toBe("");
+  expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "u1", name: "あなた", avatar }));
+});
+
+test("表に入らないほど長い名前は、文字の途中で割らずに減らす", async () => {
+  const { user, upsert } = userWith();
+  await writeProfile(user, { name: "👨‍👩‍👧‍👦".repeat(8) });
+  expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ name: "👨‍👩‍👧‍👦".repeat(2) }));
+});
+
+test("保存した姿を読む。無ければ null", async () => {
+  expect(await loadSavedProfile(userWith().user)).toBeNull();
+  const saved = await loadSavedProfile(userWith({ name: "あなた", avatar: { style: "bob" } }).user);
+  expect(saved).toEqual({ ...defaultProfile, style: "bob" });
+});

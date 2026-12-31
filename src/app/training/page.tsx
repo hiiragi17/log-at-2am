@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/supabase/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { loadTraining } from "@/story/load";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "研修 | ログは2時に鳴く" };
 export const dynamic = "force-dynamic";
 
 export default async function TrainingPage() {
+  await requireUser();
   const training = await loadTraining();
   return (
     <main className={styles.prologue}>

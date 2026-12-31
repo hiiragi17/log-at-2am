@@ -114,7 +114,7 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
   return (
     <main className={styles.night}>
       <header className={styles.hud}>
-        <Link href="/">トップ</Link>
+        <Link href="/mypage">マイページ</Link>
         <div className={styles.clock} aria-label="ゲーム内の時刻">
           {clock(minutes)}
         </div>

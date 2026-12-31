@@ -91,7 +91,7 @@ export function Training({ training }: { training: PublicTraining }) {
         )}
         {!last && (
           <p className={styles.skip}>
-            <Link href="/night">練習を飛ばして当直へ</Link>
+            <Link href="/night">研修を飛ばす</Link>
           </p>
         )}
       </div>

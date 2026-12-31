@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { Fragment, useSyncExternalStore } from "react";
 import {
   BUILDS,
   CLOTHES,
@@ -25,7 +25,6 @@ const COLORS = [
   ["hair", "髪の色"],
   ["skin", "肌の色"],
   ["cloth", "服の色"],
-  ["frame", "眼鏡の色"],
 ] as const;
 
 const CHOICES = [
@@ -40,6 +39,24 @@ const CHOICES = [
 export function Setup() {
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
   const set = (change: Partial<Profile>) => saveProfile({ ...getProfile(), ...change });
+
+  const colors = (key: keyof typeof PALETTE, title: string) => (
+    <section key={key}>
+      <h2>{title}</h2>
+      <div className={styles.picks}>
+        {PALETTE[key].map((color, i) => (
+          <button
+            key={color}
+            type="button"
+            aria-label={`${title} ${i + 1}`}
+            aria-pressed={profile[key] === color}
+            style={{ background: color }}
+            onClick={() => set({ [key]: color })}
+          />
+        ))}
+      </div>
+    </section>
+  );
 
   return (
     <>
@@ -64,35 +81,23 @@ export function Setup() {
       <p className={styles.note}>{NAME_MAX}文字まで。物語の中で呼ばれます。</p>
 
       {CHOICES.map(([key, title, list]) => (
-        <section key={key}>
-          <h2>{title}</h2>
-          <div className={styles.picks} role="group" aria-label={title}>
-            {list.map(([value, name]) => (
-              <button key={value} type="button" aria-pressed={profile[key] === value} onClick={() => set({ [key]: value })}>
-                {name}
-              </button>
-            ))}
-          </div>
-        </section>
+        <Fragment key={key}>
+          <section>
+            <h2>{title}</h2>
+            <div className={styles.picks} role="group" aria-label={title}>
+              {list.map(([value, name]) => (
+                <button key={value} type="button" aria-pressed={profile[key] === value} onClick={() => set({ [key]: value })}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          </section>
+          {/* 眼鏡の色は、眼鏡のすぐ下で、かけた時だけ選ぶ */}
+          {key === "glasses" && profile.glasses !== "none" && colors("frame", "眼鏡の色")}
+        </Fragment>
       ))}
 
-      {COLORS.filter(([key]) => key !== "frame" || profile.glasses !== "none").map(([key, title]) => (
-        <section key={key}>
-          <h2>{title}</h2>
-          <div className={styles.picks}>
-            {PALETTE[key].map((color, i) => (
-              <button
-                key={color}
-                type="button"
-                aria-label={`${title} ${i + 1}`}
-                aria-pressed={profile[key] === color}
-                style={{ background: color }}
-                onClick={() => set({ [key]: color })}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+      {COLORS.map(([key, title]) => colors(key, title))}
 
       <Link href="/prologue" className={styles.go}>
         この姿で始める

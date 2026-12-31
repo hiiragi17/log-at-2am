@@ -97,4 +97,7 @@ test("眼鏡の色は、眼鏡をかけた時だけ選べる", () => {
   press("四角", "眼鏡");
   press("眼鏡の色 3");
   expect(pressed("眼鏡の色 3")).toBe("true");
+  // 「眼鏡」の次に出る
+  const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+  expect(titles[titles.indexOf("眼鏡") + 1]).toBe("眼鏡の色");
 });

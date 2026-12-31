@@ -14,7 +14,7 @@ import { Result } from "./Result";
 type Stage2 = Extract<Verdict, { kind: "fixed" }>["stage2"];
 type Clear = Extract<Verdict, { kind: "cleared" }>["clear"];
 
-export function Duty({ night, version }: { night: NightPublic; version: string }) {
+export function Duty({ no, night, version }: { no: number; night: NightPublic; version: string }) {
   const [state, setState] = useState(start);
   const [view, setView] = useState<"look" | "memo" | "diagnose" | "fixed">("look");
   const [picks, setPicks] = useState<Picks>(noPicks);
@@ -27,7 +27,7 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
   const [second, setSecond] = useState<Stage2 | null>(null);
   const [clear, setClear] = useState<Clear | null>(null);
   /** クリアを記録できなかった時の、送り直す答え。サーバーで判定し直して記録する */
-  const [unsaved, setUnsaved] = useState<Parameters<typeof submitAnswer>[1] | null>(null);
+  const [unsaved, setUnsaved] = useState<Parameters<typeof submitAnswer>[2] | null>(null);
 
   const { minutes, seen, open, found, memos, lost } = state;
   const stage = second ? 2 : 1;
@@ -65,8 +65,8 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
   const submit = () =>
     send(async () => {
       const old = memos.some((m) => m.id === picks.evidence && m.old);
-      const answer: Parameters<typeof submitAnswer>[1] = { stage, ...picks, old };
-      const verdict = await submitAnswer(version, answer);
+      const answer: Parameters<typeof submitAnswer>[2] = { stage, ...picks, old };
+      const verdict = await submitAnswer(no, version, answer);
       window.scrollTo?.(0, 0);
       if (verdict.kind === "stale") {
         setStale(true);
@@ -102,14 +102,14 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
   const resave = () =>
     send(async () => {
       if (!unsaved) return;
-      const verdict = await submitAnswer(version, unsaved);
+      const verdict = await submitAnswer(no, version, unsaved);
       if (verdict.kind === "stale") setStale(true);
       else if (verdict.kind === "cleared" && verdict.saved) setUnsaved(null);
     });
 
   const call = () =>
     send(async () => {
-      const text = await askHint(version, { stage, seen: seen.filter((id) => isDone(state, id)) });
+      const text = await askHint(no, version, { stage, seen: seen.filter((id) => isDone(state, id)) });
       if (text === null) {
         setStale(true);
         window.scrollTo?.(0, 0);

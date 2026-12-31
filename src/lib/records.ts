@@ -40,16 +40,16 @@ export async function writeProfile({ supabase, userId }: User, input: unknown) {
   return !error;
 }
 
-export async function hasCleared({ supabase, userId }: User, night: number) {
-  const { data, error } = await supabase
-    .from("progress")
-    .select("cleared_at")
-    .eq("user_id", userId)
-    .eq("night", night)
-    .maybeSingle();
+/** クリアした夜の番号 */
+export async function loadCleared({ supabase, userId }: User) {
+  const { data, error } = await supabase.from("progress").select("night, cleared_at").eq("user_id", userId);
   if (error) throw new Error(`記録を読めない: ${error.message}`);
-  return Boolean(data?.cleared_at);
+  return data.filter((row) => row.cleared_at).map((row) => Number(row.night));
 }
+
+/** 夜は、前の夜をクリアすると開く */
+export const isOpen = (night: number, cleared: number[]) =>
+  night === 1 || cleared.includes(night - 1) || cleared.includes(night);
 
 /** 保存に失敗しても、当直の結果は出す。保存できたかを返す */
 export async function writeCleared({ supabase, userId }: User, night: number) {

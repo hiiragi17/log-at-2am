@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { hasCleared, loadSavedProfile } from "@/lib/records";
+import { isOpen, loadCleared, loadSavedProfile } from "@/lib/records";
 import { requireUser } from "@/lib/supabase/auth";
 import { SyncProfile } from "@/lib/SyncProfile";
+import { listNights } from "@/nights/load";
 import { MyPage } from "./MyPage";
 import styles from "../start/start.module.css";
 
@@ -16,10 +17,18 @@ export default async function Page() {
   // まだ姿を決めていない人は、はじめから
   if (user && !saved) redirect("/start");
 
+  const cleared = user ? await loadCleared(user) : [];
+  // ログインが未設定の環境では、記録が無いので全部開ける
+  const nights = (await listNights()).map((n) => ({
+    ...n,
+    open: !user || isOpen(n.night, cleared),
+    cleared: cleared.includes(n.night),
+  }));
+
   return (
     <main className={styles.start}>
       {user && <SyncProfile owner={user.userId} profile={saved} />}
-      <MyPage cleared={user ? await hasCleared(user, 1) : false} email={user?.email ?? null} />
+      <MyPage nights={nights} email={user?.email ?? null} />
     </main>
   );
 }

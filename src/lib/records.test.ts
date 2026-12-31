@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test, vi } from "vitest";
 import { defaultProfile } from "./profile";
-import { loadSavedProfile, writeProfile } from "./records";
+import { isOpen, loadSavedProfile, writeProfile } from "./records";
 import type { User } from "./supabase/auth";
 
 const userWith = (row: unknown = null) => {
@@ -31,4 +31,11 @@ test("保存した姿を読む。無ければ null", async () => {
   expect(saved).toEqual({ ...defaultProfile, style: "bob" });
   const named = await loadSavedProfile(userWith({ name: "あなた", avatar: { noName: false } }).user);
   expect(named?.name).toBe("あなた");
+});
+
+test("夜は、前の夜をクリアすると開く", () => {
+  expect(isOpen(1, [])).toBe(true);
+  expect(isOpen(2, [])).toBe(false);
+  expect(isOpen(2, [1])).toBe(true);
+  expect(isOpen(3, [1])).toBe(false);
 });

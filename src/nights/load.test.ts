@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const title = async () => (await loadNight()).night.title;
+const title = async () => (await loadNight())?.night.title;
 
 test("DB の夜を読む", async () => {
   expect(await title()).toBe("DB の見本");
@@ -63,11 +63,18 @@ test("DB の中身の形がおかしければ失敗にする", async () => {
 });
 
 test("同じ id でも、公開側か正解側を直すと version が変わる", async () => {
-  const before = (await loadNight()).version;
-  expect((await loadNight()).version).toBe(before);
+  const before = (await loadNight())!.version;
+  expect((await loadNight())!.version).toBe(before);
   tables.nights = row({ ...samplePublic, title: "直した見本" });
-  const edited = (await loadNight()).version;
+  const edited = (await loadNight())!.version;
   expect(edited).not.toBe(before);
   tables.night_answers = row({ ...sampleSecret, clear: { ...sampleSecret.clear, story: "直した解説" } });
-  expect((await loadNight()).version).not.toBe(edited);
+  expect((await loadNight())!.version).not.toBe(edited);
+});
+
+test("入れていない夜は null", async () => {
+  tables = { nights: none, night_answers: none };
+  expect(await loadNight(2)).toBeNull();
+  vi.stubEnv("SUPABASE_SECRET_KEY", "");
+  expect(await loadNight(2)).toBeNull();
 });

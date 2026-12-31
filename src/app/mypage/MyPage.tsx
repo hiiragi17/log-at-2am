@@ -7,8 +7,10 @@ import { signOut } from "../auth/actions";
 import { Portrait } from "../start/Portrait";
 import styles from "../start/start.module.css";
 
+export type NightCard = { night: number; no: string; title: string; open: boolean; cleared: boolean };
+
 /** email が null なのは、ログインが未設定の環境 */
-export function MyPage({ cleared, email }: { cleared: boolean; email: string | null }) {
+export function MyPage({ nights, email }: { nights: NightCard[]; email: string | null }) {
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
 
   return (
@@ -26,10 +28,22 @@ export function MyPage({ cleared, email }: { cleared: boolean; email: string | n
       </div>
 
       <h2>当直</h2>
-      <p>第1夜: {cleared ? "復旧ずみ" : "まだ"}</p>
-      <Link href="/night" className={styles.go}>
-        {cleared ? "第1夜をもう一度" : "第1夜の当直へ"}
-      </Link>
+      <ul className={styles.links}>
+        {nights.map((n) => (
+          <li key={n.night}>
+            {n.open ? (
+              <Link href={n.night === 1 ? "/night" : `/night?n=${n.night}`}>
+                {n.no}「{n.title}」<small>{n.cleared ? "復旧ずみ" : "当直へ"}</small>
+              </Link>
+            ) : (
+              // まだ開いていない夜は、題名を出さない
+              <p>
+                {n.no}「？？？」<small>前の夜を直すと開きます</small>
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
 
       <h2>ふりかえる</h2>
       <ul className={styles.links}>

@@ -7,7 +7,7 @@ import sampleSecret from "./sample/secret.json";
 /*
  * 夜を読む。サーバーだけで使う (秘密キーと正解を扱う)。
  * 本物の夜は Supabase の nights (公開側) と night_answers (非公開側) にある。
- * 未設定の環境や、まだ夜を入れていない間は、作り物の見本を返す。
+ * 未設定の環境や、まだ夜を入れていない間は、第1夜に作り物の見本を返す。
  */
 
 /** テーブルがまだ無い時の PostgREST のエラー */
@@ -20,14 +20,33 @@ function withVersion(night: unknown, answers: unknown) {
   return { ...parsed, version };
 }
 
-const sample = () => withVersion(samplePublic, sampleSecret);
+/** 見本があるのは第1夜だけ */
+const sample = (no: number) => (no === 1 ? withVersion(samplePublic, sampleSecret) : null);
 
-export async function loadNight(no = 1) {
+/** 秘密キーを持つクライアント。未設定なら null */
+function admin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) return sample();
+  return url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+}
 
-  const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+/** 遊べる夜の番号と見出し。第1夜は、入れる前でも見本が出る */
+export async function listNights() {
+  const supabase = admin();
+  const { data, error } = supabase
+    ? await supabase.from("nights").select("night, no:content->>no, title:content->>title").order("night")
+    : { data: null, error: null };
+  if (error && error.code !== NO_TABLE) throw new Error(`夜の一覧を読めない: ${error.message}`);
+  const nights = (data ?? []) as { night: number; no: string; title: string }[];
+  if (nights.some((n) => n.night === 1)) return nights;
+  return [{ night: 1, no: samplePublic.no, title: samplePublic.title }, ...nights];
+}
+
+/** その番号の夜が無ければ null */
+export async function loadNight(no = 1) {
+  const supabase = admin();
+  if (!supabase) return sample(no);
+
   const read = (table: "nights" | "night_answers") =>
     supabase.from(table).select("content").eq("night", no).maybeSingle();
   const [night, answers] = await Promise.all([read("nights"), read("night_answers")]);
@@ -38,7 +57,7 @@ export async function loadNight(no = 1) {
   const error = nightError ?? answers.error;
   if (error) throw new Error(`夜 ${no} を読めない: ${error.message}`);
 
-  if (!night.data && !answers.data) return sample();
+  if (!night.data && !answers.data) return sample(no);
   if (!night.data || !answers.data) {
     throw new Error(`夜 ${no} が片方しかない: ${night.data ? "night_answers" : "nights"} に行がない`);
   }

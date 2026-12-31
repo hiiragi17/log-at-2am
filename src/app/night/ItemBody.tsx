@@ -14,7 +14,7 @@ function LineChart({ values, max, labels, title, unit = "" }: Chart) {
   const last = values.length - 1;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title ?? "推移"}のグラフ: ${values.join(", ")}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title ?? "推移"}のグラフ: ${values.map((v) => `${v}${unit}`).join(", ")}`}>
       {[0, max / 2, max].map((v) => (
         <g key={v}>
           <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#304066" />

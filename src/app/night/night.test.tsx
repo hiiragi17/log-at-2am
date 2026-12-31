@@ -1,10 +1,21 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import samplePublic from "@/nights/sample/public.json";
+import { parseNight } from "@/nights/parse";
+import sampleSecret from "@/nights/sample/secret.json";
+import { Duty } from "./Duty";
 import { clock } from "./dutyState";
 import NightPage from "./page";
 
-// 中身は作り物の見本の夜
-afterEach(cleanup);
+// 中身は作り物の見本の夜。手元に鍵があっても、DB は読まない
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+  vi.stubEnv("SUPABASE_SECRET_KEY", "");
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 const open = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const time = () => screen.getByLabelText("ゲーム内の時刻").textContent;
@@ -124,4 +135,12 @@ test("ヒントの返事を待つ間は、原因の特定に移れない", async
 
 test("時刻の表し方", () => {
   expect([clock(0), clock(59), clock(75)]).toEqual(["02:00", "02:59", "03:15"]);
+});
+
+test("開いた後に夜が入れ替わっていたら、時間を進めずに知らせる", async () => {
+  const { night } = parseNight(samplePublic, sampleSecret);
+  render(<Duty night={{ ...night, id: "old" }} />);
+  open(/^ヒント/);
+  await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("再読み込み"));
+  expect(time()).toBe("02:00");
 });

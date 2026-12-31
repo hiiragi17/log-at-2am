@@ -14,5 +14,5 @@ test("中身を上から順に並べ、グラフには見出しと単位が付�
     />,
   );
   expect(screen.getByText("見本の文")).toBeTruthy();
-  expect(screen.getByRole("img", { name: "見本の割合のグラフ: 1, 2" }).textContent).toContain("10%");
+  expect(screen.getByRole("img", { name: "見本の割合のグラフ: 1%, 2%" }).textContent).toContain("10%");
 });

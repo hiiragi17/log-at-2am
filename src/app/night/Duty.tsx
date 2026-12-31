@@ -23,6 +23,7 @@ export function Duty({ night }: { night: NightPublic }) {
   const [hint, setHint] = useState("");
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [stale, setStale] = useState(false);
   const [second, setSecond] = useState<Stage2 | null>(null);
   const [clear, setClear] = useState<Clear | null>(null);
 
@@ -60,9 +61,11 @@ export function Duty({ night }: { night: NightPublic }) {
   const submit = () =>
     send(async () => {
       const old = memos.some((m) => m.id === picks.evidence && m.old);
-      const verdict = await submitAnswer({ stage, ...picks, old });
+      const verdict = await submitAnswer(night.id, { stage, ...picks, old });
       window.scrollTo?.(0, 0);
-      if (verdict.kind === "miss") {
+      if (verdict.kind === "stale") {
+        setStale(true);
+      } else if (verdict.kind === "miss") {
         setState(miss);
         setFirstStep(verdict.step === "cause" ? 0 : 1);
         setFeedback({
@@ -92,7 +95,12 @@ export function Duty({ night }: { night: NightPublic }) {
 
   const call = () =>
     send(async () => {
-      const text = await askHint({ stage, seen: seen.filter((id) => isDone(state, id)) });
+      const text = await askHint(night.id, { stage, seen: seen.filter((id) => isDone(state, id)) });
+      if (text === null) {
+        setStale(true);
+        window.scrollTo?.(0, 0);
+        return;
+      }
       setView("look");
       // 同じヒントをもう一度聞いても、時間は進まない
       if (text === hint) return;
@@ -122,6 +130,12 @@ export function Duty({ night }: { night: NightPublic }) {
       {failed && (
         <p role="alert" className={styles.alert}>
           通信に失敗しました。もう一度押してください。
+        </p>
+      )}
+
+      {stale && (
+        <p role="alert" className={styles.alert}>
+          夜の内容が更新されました。ページを再読み込みしてください。
         </p>
       )}
 

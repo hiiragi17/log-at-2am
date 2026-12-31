@@ -24,10 +24,10 @@ export async function loadNight(no = 1) {
     supabase.from(table).select("content").eq("night", no).maybeSingle();
   const [night, answers] = await Promise.all([read("nights"), read("night_answers")]);
 
-  // SQL を流す前に鍵だけ入れても、当直画面が開くようにする
-  if (night.error?.code === NO_TABLE) return sample();
+  // SQL を流す前に鍵だけ入れても、当直画面が開くように、nights が無いのは行が無いのと同じに扱う
+  const nightError = night.error?.code === NO_TABLE ? null : night.error;
   // 読めなかった時に見本へ切り替えると、問題と正解が食い違うので、失敗にする
-  const error = night.error ?? answers.error;
+  const error = nightError ?? answers.error;
   if (error) throw new Error(`夜 ${no} を読めない: ${error.message}`);
 
   if (!night.data && !answers.data) return sample();

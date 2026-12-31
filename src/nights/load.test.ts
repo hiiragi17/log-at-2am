@@ -51,6 +51,10 @@ test("片方だけの時や、読めない時は失敗にする", async () => {
   await expect(loadNight()).rejects.toThrow("nights に行がない");
   tables = { ...stored(), night_answers: failed("500") };
   await expect(loadNight()).rejects.toThrow("読めない");
+  tables = { nights: failed("PGRST205"), night_answers: failed("500") };
+  await expect(loadNight()).rejects.toThrow("読めない");
+  tables = { nights: failed("PGRST205"), night_answers: row(sampleSecret) };
+  await expect(loadNight()).rejects.toThrow("nights に行がない");
 });
 
 test("DB の中身の形がおかしければ失敗にする", async () => {

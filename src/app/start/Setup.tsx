@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import {
+  BUILDS,
   CLOTHES,
   defaultProfile,
   displayName,
@@ -24,6 +25,7 @@ const COLORS = [
   ["hair", "髪の色"],
   ["skin", "肌の色"],
   ["cloth", "服の色"],
+  ["frame", "眼鏡の色"],
 ] as const;
 
 const CHOICES = [
@@ -31,6 +33,7 @@ const CHOICES = [
   ["style", "髪型", HAIRS],
   ["glasses", "眼鏡", GLASSES],
   ["item", "小物", ITEMS],
+  ["build", "体格", BUILDS],
   ["wear", "服", CLOTHES],
 ] as const;
 
@@ -73,7 +76,7 @@ export function Setup() {
         </section>
       ))}
 
-      {COLORS.map(([key, title]) => (
+      {COLORS.filter(([key]) => key !== "frame" || profile.glasses !== "none").map(([key, title]) => (
         <section key={key}>
           <h2>{title}</h2>
           <div className={styles.picks}>

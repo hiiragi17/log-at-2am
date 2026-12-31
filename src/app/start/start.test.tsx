@@ -63,15 +63,25 @@ test("選んだ内容は絵に出る", () => {
     draw((...cell) => cells.push(cell.join()), { ...defaultProfile, ...change }, 4);
     return cells.join(";");
   };
+  // 眼鏡の色は、眼鏡をかけた時だけ絵に出る
+  expect(picture({ glasses: "round", frame: "#c9534d" })).not.toBe(picture({ glasses: "round" }));
   const base = picture({});
   const changes: Partial<typeof defaultProfile>[] = [
     { style: "bob" },
     { style: "long" },
     { style: "tail" },
+    { style: "crop" },
+    { style: "spiky" },
+    { style: "part" },
+    { style: "curly" },
+    { build: "wide" },
     { glasses: "round" },
     { glasses: "square" },
     { item: "headphones" },
-    { item: "ribbon" },
+    { item: "incam" },
+    { item: "badge" },
+    { item: "laptop" },
+    { item: "drink" },
     { wear: "hoodie" },
     { wear: "shirt" },
     { mood: "calm" },
@@ -79,4 +89,12 @@ test("選んだ内容は絵に出る", () => {
     { cloth: "#7fc8ff" },
   ];
   expect(new Set([base, ...changes.map(picture)]).size).toBe(changes.length + 1);
+});
+
+test("眼鏡の色は、眼鏡をかけた時だけ選べる", () => {
+  render(<Setup />);
+  expect(screen.queryByRole("button", { name: "眼鏡の色 1" })).toBeNull();
+  press("四角", "眼鏡");
+  press("眼鏡の色 3");
+  expect(pressed("眼鏡の色 3")).toBe("true");
 });

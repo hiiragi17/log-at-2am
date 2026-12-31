@@ -91,12 +91,13 @@ export function person(rect: Rect, p: Look, t: number) {
     rect(CX + dx - 1, TOP + 44, 7, 3, "#0b1122");
   });
 
-  /* 胴と腕 */
-  rect(CX - 8, y + 20, 16, 2, cloth);
-  rect(CX - 9, y + 22, 18, 13 - bob, cloth);
-  rect(CX + 5, y + 22, 4, 13 - bob, clothDark);
+  /* 胴と腕。がっしりは、肩と胴を左右に広げる */
+  const w = p.build === "wide" ? 2 : 0;
+  rect(CX - 8 - w, y + 20, 16 + w * 2, 2, cloth);
+  rect(CX - 9 - w, y + 22, 18 + w * 2, 13 - bob, cloth);
+  rect(CX + 5 + w, y + 22, 4, 13 - bob, clothDark);
   const sleeve = p.wear === "tee" ? 5 : 11;
-  [-13, 9].forEach((dx) => {
+  [-13 - w, 9 + w].forEach((dx) => {
     rect(CX + dx, y + 22, 4, sleeve, dx < 0 ? cloth : clothDark);
     rect(CX + dx, y + 22 + sleeve, 4, 12 - sleeve, skin);
     rect(CX + dx, y + 33, 4, 3, skin);
@@ -156,15 +157,32 @@ export function person(rect: Rect, p: Look, t: number) {
   else rect(CX - 1, y + 15, 2, 2, mouth);
 
   /* 前髪 */
-  HEAD.slice(0, 6).forEach((half, row) => rect(CX - half - 1, y + row - 1, half * 2 + 2, 1, hair));
-  rect(CX - 12, y + 5, 7, 2, hair);
-  rect(CX - 1, y + 5, 3, 1, hair);
-  rect(CX + 6, y + 5, 6, 2, hair);
-  rect(CX - 6, y + 1, 7, 1, hairLight);
-  rect(CX - 8, y + 2, 3, 1, hairLight);
-  const side = p.style === "bob" ? 13 : p.style === "long" ? 17 : 5;
-  rect(CX - 12, y + 5, 3, side, hair);
-  rect(CX + 9, y + 5, 3, side, hairDark);
+  if (p.style === "crop") {
+    HEAD.slice(0, 4).forEach((half, row) => rect(CX - half, y + row, half * 2, 1, hair));
+    rect(CX - 11, y + 4, 2, 4, hair);
+    rect(CX + 9, y + 4, 2, 4, hairDark);
+    rect(CX - 5, y + 1, 6, 1, hairLight);
+  } else {
+    HEAD.slice(0, 6).forEach((half, row) => rect(CX - half - 1, y + row - 1, half * 2 + 2, 1, hair));
+    const side = p.style === "bob" ? 13 : p.style === "long" ? 17 : 5;
+    rect(CX - 12, y + 5, 3, side, hair);
+    rect(CX + 9, y + 5, 3, side, hairDark);
+    if (p.style === "part") {
+      // 分け目から、右へ流す
+      rect(CX - 12, y + 5, 5, 2, hair);
+      rect(CX - 4, y + 5, 16, 1, hair);
+      rect(CX + 2, y + 6, 10, 1, hair);
+      rect(CX + 7, y + 7, 5, 1, hair);
+      rect(CX - 6, y - 1, 1, 6, skinDark);
+      rect(CX - 3, y + 1, 9, 1, hairLight);
+    } else {
+      rect(CX - 12, y + 5, 7, 2, hair);
+      rect(CX - 1, y + 5, 3, 1, hair);
+      rect(CX + 6, y + 5, 6, 2, hair);
+      rect(CX - 6, y + 1, 7, 1, hairLight);
+      rect(CX - 8, y + 2, 3, 1, hairLight);
+    }
+  }
   if (p.style === "bob") {
     rect(CX - 13, y + 9, 2, 9, hair);
     rect(CX + 11, y + 9, 2, 9, hairDark);
@@ -172,10 +190,26 @@ export function person(rect: Rect, p: Look, t: number) {
     rect(CX + 7, y + 17, 3, 2, hairDark);
   }
   if (p.style === "tail") rect(CX + 9, y + 3, 4, 3, "#ff7a72");
+  if (p.style === "spiky") {
+    [-10, -5, 0, 5].forEach((dx) => {
+      rect(CX + dx, y - 3, 5, 2, hair);
+      rect(CX + dx + 2, y - 5, 2, 2, hair);
+    });
+    rect(CX + 11, y + 1, 3, 2, hairDark);
+    rect(CX - 14, y + 1, 3, 2, hair);
+  }
+  if (p.style === "curly") {
+    [-13, -9, -5, -1, 3, 7].forEach((dx, i) => rect(CX + dx, y - 3 + (i % 2), 6, 4, i % 2 ? hairDark : hair));
+    [2, 6].forEach((dy) => {
+      rect(CX - 14, y + dy, 4, 3, hair);
+      rect(CX + 10, y + dy, 4, 3, hairDark);
+    });
+    [-7, -1, 5].forEach((dx) => rect(CX + dx, y + 6, 3, 1, hair));
+  }
 
   /* 眼鏡 */
   if (p.glasses !== "none") {
-    const frame = "#e9edf8";
+    const frame = p.frame;
     const round = p.glasses === "round" ? 1 : 0;
     [-9, 2].forEach((dx) => {
       rect(CX + dx + round, y + 8, 7 - round * 2, 1, frame);
@@ -196,10 +230,35 @@ export function person(rect: Rect, p: Look, t: number) {
     rect(CX - 15, y + 8, 4, 8, "#ff7a72");
     rect(CX + 11, y + 8, 4, 8, "#c9534d");
   }
-  if (p.item === "ribbon") {
-    rect(CX - 11, y - 1, 4, 5, "#ff7a72");
-    rect(CX - 5, y - 1, 4, 5, "#ff7a72");
-    rect(CX - 7, y, 2, 3, "#c9534d");
+  if (p.item === "incam") {
+    rect(CX - 14, y + 9, 3, 6, "#3a3f4b");
+    rect(CX - 13, y + 15, 1, 3, "#3a3f4b");
+    rect(CX - 12, y + 17, 6, 1, "#3a3f4b");
+    rect(CX - 7, y + 16, 3, 3, "#23202b");
+    rect(CX - 13, y + 10, 1, 1, "#6fd8b6");
+  }
+  if (p.item === "badge") {
+    [0, 1, 2, 3].forEach((i) => {
+      rect(CX - 4 + i, y + 21 + i * 2, 1, 2, "#4f8fd8");
+      rect(CX + 3 - i, y + 21 + i * 2, 1, 2, "#4f8fd8");
+    });
+    rect(CX - 3, y + 28, 6, 6, "#ffffff");
+    rect(CX - 2, y + 29, 2, 2, "#8fa0c8");
+    rect(CX - 2, y + 32, 4, 1, "#8fa0c8");
+  }
+  if (p.item === "laptop") {
+    rect(CX - 9, y + 26, 18, 10, "#8fa0c8");
+    rect(CX - 8, y + 27, 16, 8, "#56678f");
+    rect(CX - 1, y + 30, 2, 2, "#e9edf8");
+    rect(CX - 10, y + 36, 20, 1, "#e9edf8");
+    rect(CX - 11 - w, y + 33, 3, 3, skin);
+    rect(CX + 8 + w, y + 33, 3, 3, skin);
+  }
+  if (p.item === "drink") {
+    rect(CX + 10 + w, y + 29, 5, 9, "#23202b");
+    rect(CX + 10 + w, y + 29, 5, 1, "#c9c9d6");
+    rect(CX + 11 + w, y + 32, 3, 3, "#8fe0a0");
+    rect(CX + 9 + w, y + 34, 3, 2, skin);
   }
 }
 

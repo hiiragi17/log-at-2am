@@ -8,6 +8,15 @@ export const HAIRS = [
   ["bob", "ボブ"],
   ["long", "長め"],
   ["tail", "結び"],
+  ["crop", "ベリーショート"],
+  ["spiky", "ツンツン"],
+  ["part", "七三"],
+  ["curly", "くせ毛"],
+] as const;
+
+export const BUILDS = [
+  ["slim", "ほっそり"],
+  ["wide", "がっしり"],
 ] as const;
 
 export const GLASSES = [
@@ -19,7 +28,10 @@ export const GLASSES = [
 export const ITEMS = [
   ["none", "なし"],
   ["headphones", "ヘッドホン"],
-  ["ribbon", "リボン"],
+  ["incam", "インカム"],
+  ["badge", "社員証"],
+  ["laptop", "ノートPC"],
+  ["drink", "エナドリ"],
 ] as const;
 
 export const CLOTHES = [
@@ -35,9 +47,10 @@ export const MOODS = [
 ] as const;
 
 export const PALETTE = {
-  hair: ["#3b2f2f", "#6b4a2b", "#c8893a", "#22263a", "#8a3f52", "#c9c9d6"],
+  hair: ["#3b2f2f", "#6b4a2b", "#c8893a", "#22263a", "#8a3f52", "#c9c9d6", "#d9644a", "#e7c56a", "#4f6fb8", "#5e9e6e", "#d97ca6"],
   skin: ["#f6d3b3", "#f2c9a0", "#e8b58c", "#c68a62"],
-  cloth: ["#ffb547", "#7fc8ff", "#c9a2ff", "#8fe0a0", "#ff9e8a", "#e9edf8"],
+  cloth: ["#ffb547", "#7fc8ff", "#c9a2ff", "#8fe0a0", "#ff9e8a", "#e9edf8", "#2b3a62", "#3a3f4b", "#c9534d", "#3f7d6e", "#f4d35e", "#f28dc0"],
+  frame: ["#e9edf8", "#23202b", "#c9534d", "#4f8fd8", "#c8893a", "#8fe0a0"],
 } as const;
 
 export const NAME_MAX = 8;
@@ -47,6 +60,7 @@ type Value<T extends readonly (readonly [string, string])[]> = T[number][0];
 export type Profile = {
   name: string;
   style: Hair;
+  build: Value<typeof BUILDS>;
   glasses: Value<typeof GLASSES>;
   item: Value<typeof ITEMS>;
   wear: Value<typeof CLOTHES>;
@@ -54,11 +68,13 @@ export type Profile = {
   hair: string;
   skin: string;
   cloth: string;
+  frame: string;
 };
 
 export const defaultProfile: Profile = {
   name: "",
   style: "short",
+  build: "slim",
   glasses: "none",
   item: "none",
   wear: "tee",
@@ -66,6 +82,7 @@ export const defaultProfile: Profile = {
   hair: "#3b2f2f",
   skin: "#f2c9a0",
   cloth: "#ffb547",
+  frame: "#e9edf8",
 };
 
 /** 呼び名。名前が空なら「あなた」 */
@@ -90,6 +107,7 @@ export function parseProfile(raw: string | null): Profile {
   return {
     name: typeof saved.name === "string" ? saved.name.slice(0, 20) : "",
     style: choice(saved.style, HAIRS, defaultProfile.style),
+    build: choice(saved.build, BUILDS, defaultProfile.build),
     glasses: choice(saved.glasses, GLASSES, defaultProfile.glasses),
     item: choice(saved.item, ITEMS, defaultProfile.item),
     wear: choice(saved.wear, CLOTHES, defaultProfile.wear),
@@ -97,6 +115,7 @@ export function parseProfile(raw: string | null): Profile {
     hair: color(saved.hair, PALETTE.hair, defaultProfile.hair),
     skin: color(saved.skin, PALETTE.skin, defaultProfile.skin),
     cloth: color(saved.cloth, PALETTE.cloth, defaultProfile.cloth),
+    frame: color(saved.frame, PALETTE.frame, defaultProfile.frame),
   };
 }
 

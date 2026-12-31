@@ -84,8 +84,8 @@ export function Prologue({ story }: { story: Story }) {
             </button>
           )}
           {last ? (
-            <Link href="/night" className={styles.go}>
-              当直をはじめる
+            <Link href="/training" className={styles.go}>
+              先輩と練習する
             </Link>
           ) : (
             <button type="button" className={styles.next} onClick={() => setIndex(index + 1)}>
@@ -95,7 +95,7 @@ export function Prologue({ story }: { story: Story }) {
         </div>
         {!last && (
           <p className={styles.skip}>
-            <Link href="/night">会話を飛ばす</Link>
+            <Link href="/training">会話を飛ばす</Link>
           </p>
         )}
       </div>

@@ -134,6 +134,40 @@
   text-align: center;
 }
 
+/* 研修の画面と選択肢 */
+.screen {
+  margin-top: 12px;
+  border: 1px solid #304066;
+  border-radius: 8px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.choices h2 {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.choices button {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #56678f;
+  border-radius: 8px;
+  background: #1c2540;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.choices button:disabled {
+  opacity: 0.6;
+}
+
 /* PC は、ゲームの画面のように中央へ大きく置く */
 @media (min-width: 768px) {
   .prologue {
@@ -148,4 +182,10 @@
   .bottom {
     position: static;
   }
+}
+
+.stage + [aria-live],
+.screen + [aria-live],
+.say + .say {
+  margin-top: 12px;
 }

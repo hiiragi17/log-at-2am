@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { parseNight } from "./parse";
 import samplePublic from "./sample/public.json";
@@ -12,7 +13,14 @@ import sampleSecret from "./sample/secret.json";
 /** テーブルがまだ無い時の PostgREST のエラー */
 const NO_TABLE = "PGRST205";
 
-const sample = () => parseNight(samplePublic, sampleSecret);
+/** version は公開側と正解側の中身から作る。どちらかを直すと変わる */
+function withVersion(night: unknown, answers: unknown) {
+  const parsed = parseNight(night, answers);
+  const version = createHash("sha256").update(JSON.stringify(parsed)).digest("hex").slice(0, 16);
+  return { ...parsed, version };
+}
+
+const sample = () => withVersion(samplePublic, sampleSecret);
 
 export async function loadNight(no = 1) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -34,5 +42,5 @@ export async function loadNight(no = 1) {
   if (!night.data || !answers.data) {
     throw new Error(`夜 ${no} が片方しかない: ${night.data ? "night_answers" : "nights"} に行がない`);
   }
-  return parseNight(night.data.content, answers.data.content);
+  return withVersion(night.data.content, answers.data.content);
 }

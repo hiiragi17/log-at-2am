@@ -61,3 +61,13 @@ test("DB の中身の形がおかしければ失敗にする", async () => {
   tables.nights = row({ ...samplePublic, answers: {} });
   await expect(loadNight()).rejects.toThrow("形がおかしい");
 });
+
+test("同じ id でも、公開側か正解側を直すと version が変わる", async () => {
+  const before = (await loadNight()).version;
+  expect((await loadNight()).version).toBe(before);
+  tables.nights = row({ ...samplePublic, title: "直した見本" });
+  const edited = (await loadNight()).version;
+  expect(edited).not.toBe(before);
+  tables.night_answers = row({ ...sampleSecret, clear: { ...sampleSecret.clear, story: "直した解説" } });
+  expect((await loadNight()).version).not.toBe(edited);
+});

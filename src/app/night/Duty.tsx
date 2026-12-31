@@ -14,7 +14,7 @@ import { Result } from "./Result";
 type Stage2 = Extract<Verdict, { kind: "fixed" }>["stage2"];
 type Clear = Extract<Verdict, { kind: "cleared" }>["clear"];
 
-export function Duty({ night }: { night: NightPublic }) {
+export function Duty({ night, version }: { night: NightPublic; version: string }) {
   const [state, setState] = useState(start);
   const [view, setView] = useState<"look" | "memo" | "diagnose" | "fixed">("look");
   const [picks, setPicks] = useState<Picks>(noPicks);
@@ -61,7 +61,7 @@ export function Duty({ night }: { night: NightPublic }) {
   const submit = () =>
     send(async () => {
       const old = memos.some((m) => m.id === picks.evidence && m.old);
-      const verdict = await submitAnswer(night.id, { stage, ...picks, old });
+      const verdict = await submitAnswer(version, { stage, ...picks, old });
       window.scrollTo?.(0, 0);
       if (verdict.kind === "stale") {
         setStale(true);
@@ -95,7 +95,7 @@ export function Duty({ night }: { night: NightPublic }) {
 
   const call = () =>
     send(async () => {
-      const text = await askHint(night.id, { stage, seen: seen.filter((id) => isDone(state, id)) });
+      const text = await askHint(version, { stage, seen: seen.filter((id) => isDone(state, id)) });
       if (text === null) {
         setStale(true);
         window.scrollTo?.(0, 0);

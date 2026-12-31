@@ -137,9 +137,9 @@ test("時刻の表し方", () => {
   expect([clock(0), clock(59), clock(75)]).toEqual(["02:00", "02:59", "03:15"]);
 });
 
-test("開いた後に夜が入れ替わっていたら、時間を進めずに知らせる", async () => {
+test("開いた後に夜が変わっていたら、時間を進めずに知らせる", async () => {
   const { night } = parseNight(samplePublic, sampleSecret);
-  render(<Duty night={{ ...night, id: "old" }} />);
+  render(<Duty night={night} version="old" />);
   open(/^ヒント/);
   await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("再読み込み"));
   expect(time()).toBe("02:00");

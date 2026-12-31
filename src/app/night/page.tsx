@@ -6,6 +6,6 @@ export const dynamic = "force-dynamic";
 
 export default async function NightPage() {
   // 画面に渡すのは公開側だけ。secret は渡さない
-  const { night } = await loadNight();
-  return <Duty night={night} />;
+  const { night, version } = await loadNight();
+  return <Duty night={night} version={version} />;
 }

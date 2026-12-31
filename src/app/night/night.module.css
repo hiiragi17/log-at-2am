@@ -20,6 +20,12 @@
   color: #9eaaca;
 }
 
+.empty {
+  margin: 0;
+  font-size: 13px;
+  color: #9eaaca;
+}
+
 .hud {
   position: sticky;
   top: 0;
@@ -129,6 +135,20 @@
 }
 
 .body time {
+  font-size: 12px;
+  color: #9eaaca;
+}
+
+.blocks {
+  display: grid;
+  gap: 10px;
+}
+
+.body figure {
+  margin: 0;
+}
+
+.body figcaption {
   font-size: 12px;
   color: #9eaaca;
 }

@@ -14,7 +14,7 @@ import { Result } from "./Result";
 type Stage2 = Extract<Verdict, { kind: "fixed" }>["stage2"];
 type Clear = Extract<Verdict, { kind: "cleared" }>["clear"];
 
-export function Duty({ night }: { night: NightPublic }) {
+export function Duty({ night, version }: { night: NightPublic; version: string }) {
   const [state, setState] = useState(start);
   const [view, setView] = useState<"look" | "memo" | "diagnose" | "fixed">("look");
   const [picks, setPicks] = useState<Picks>(noPicks);
@@ -23,6 +23,7 @@ export function Duty({ night }: { night: NightPublic }) {
   const [hint, setHint] = useState("");
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [stale, setStale] = useState(false);
   const [second, setSecond] = useState<Stage2 | null>(null);
   const [clear, setClear] = useState<Clear | null>(null);
 
@@ -60,9 +61,11 @@ export function Duty({ night }: { night: NightPublic }) {
   const submit = () =>
     send(async () => {
       const old = memos.some((m) => m.id === picks.evidence && m.old);
-      const verdict = await submitAnswer({ stage, ...picks, old });
+      const verdict = await submitAnswer(version, { stage, ...picks, old });
       window.scrollTo?.(0, 0);
-      if (verdict.kind === "miss") {
+      if (verdict.kind === "stale") {
+        setStale(true);
+      } else if (verdict.kind === "miss") {
         setState(miss);
         setFirstStep(verdict.step === "cause" ? 0 : 1);
         setFeedback({
@@ -92,7 +95,12 @@ export function Duty({ night }: { night: NightPublic }) {
 
   const call = () =>
     send(async () => {
-      const text = await askHint({ stage, seen: seen.filter((id) => isDone(state, id)) });
+      const text = await askHint(version, { stage, seen: seen.filter((id) => isDone(state, id)) });
+      if (text === null) {
+        setStale(true);
+        window.scrollTo?.(0, 0);
+        return;
+      }
       setView("look");
       // 同じヒントをもう一度聞いても、時間は進まない
       if (text === hint) return;
@@ -122,6 +130,12 @@ export function Duty({ night }: { night: NightPublic }) {
       {failed && (
         <p role="alert" className={styles.alert}>
           通信に失敗しました。もう一度押してください。
+        </p>
+      )}
+
+      {stale && (
+        <p role="alert" className={styles.alert}>
+          夜の内容が更新されました。ページを再読み込みしてください。
         </p>
       )}
 
@@ -172,12 +186,13 @@ export function Duty({ night }: { night: NightPublic }) {
             </ol>
           </details>
 
-          {night.groups.map((group) => (
-            <section key={group.id}>
-              <h2>{group.title}</h2>
-              {items
-                .filter((i) => i.group === group.id && isVisible(i, seen))
-                .map((i) => (
+          {night.groups.map((group) => {
+            const shown = items.filter((i) => i.group === group.id && isVisible(i, seen));
+            return (
+              <section key={group.id}>
+                <h2>{group.title}</h2>
+                {shown.length === 0 && <p className={styles.empty}>調べ先は、手がかりを調べると増えることがあります。</p>}
+                {shown.map((i) => (
                   <div key={i.id} className={styles.item}>
                     <button type="button" aria-expanded={open === i.id} onClick={() => setState(toggleItem(items, state, i.id))}>
                       <span className={styles.label}>
@@ -200,8 +215,9 @@ export function Duty({ night }: { night: NightPublic }) {
                     )}
                   </div>
                 ))}
-            </section>
-          ))}
+              </section>
+            );
+          })}
         </>
       ) : (
         <section>

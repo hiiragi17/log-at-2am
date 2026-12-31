@@ -31,4 +31,10 @@ Vercel の Settings の Environment Variables と、手元の `.env.local` に�
 - `NEXT_PUBLIC_SUPABASE_URL`: 1-2 の Project URL
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: 1-2 の publishable key
 
+本物の夜を読むには、Vercel にだけ次も入れる (手元の `.env.local` には入れない)。
+
+- `SUPABASE_SECRET_KEY`: Project Settings の API Keys の secret key (`sb_secret_` で始まる)
+
+テーブルの作り方と夜の入れ方は [supabase/README.md](../supabase/README.md) を参照。
+
 Vercel に入れたあとは、デプロイし直すと反映されます。

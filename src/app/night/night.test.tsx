@@ -144,3 +144,15 @@ test("開いた後に夜が変わっていたら、時間を進めずに知ら�
   await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("再読み込み"));
   expect(time()).toBe("02:00");
 });
+
+test("調べ先がまだ無い見出しには一言が出て、増えると消える", () => {
+  const { night } = parseNight(samplePublic, sampleSecret);
+  const hidden = night.items.find((i) => i.name.includes("見本の手がかり2"))!;
+  const items = night.items.map((i) => (i === hidden ? { ...i, group: "later" } : i));
+  const groups = [...night.groups, { id: "later", title: "あとで増える場所" }];
+  render(<Duty night={{ ...night, items, groups }} version="v" />);
+  const note = () => screen.queryByText(/調べると増えることがあります/);
+  expect(note()).toBeTruthy();
+  open(/見本の手がかり1/);
+  expect(note()).toBeNull();
+});

@@ -20,6 +20,12 @@
   color: #9eaaca;
 }
 
+.empty {
+  margin: 0;
+  font-size: 13px;
+  color: #9eaaca;
+}
+
 .hud {
   position: sticky;
   top: 0;

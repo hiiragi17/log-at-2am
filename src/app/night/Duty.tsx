@@ -186,12 +186,13 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
             </ol>
           </details>
 
-          {night.groups.map((group) => (
-            <section key={group.id}>
-              <h2>{group.title}</h2>
-              {items
-                .filter((i) => i.group === group.id && isVisible(i, seen))
-                .map((i) => (
+          {night.groups.map((group) => {
+            const shown = items.filter((i) => i.group === group.id && isVisible(i, seen));
+            return (
+              <section key={group.id}>
+                <h2>{group.title}</h2>
+                {shown.length === 0 && <p className={styles.empty}>調べ先は、手がかりを調べると増えることがあります。</p>}
+                {shown.map((i) => (
                   <div key={i.id} className={styles.item}>
                     <button type="button" aria-expanded={open === i.id} onClick={() => setState(toggleItem(items, state, i.id))}>
                       <span className={styles.label}>
@@ -214,8 +215,9 @@ export function Duty({ night, version }: { night: NightPublic; version: string }
                     )}
                   </div>
                 ))}
-            </section>
-          ))}
+              </section>
+            );
+          })}
         </>
       ) : (
         <section>

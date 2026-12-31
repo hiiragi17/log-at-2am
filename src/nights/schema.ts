@@ -7,7 +7,8 @@ import { z } from "zod";
  */
 
 const text = z.string().min(1);
-const id = z.string().regex(/^[a-z0-9-]+$/);
+// 上限は、回答を受け付ける側 (src/app/night/judge.ts) と同じ
+const id = z.string().regex(/^[a-z0-9-]+$/).max(64);
 const minutes = z.number().int().positive();
 
 /** 調べ先を開いた時の中身の1つ分。HTML は書かず、文字と数だけを持つ。 */

@@ -22,6 +22,17 @@ Table Editor で、同じ `night` の番号の行を2つのテーブルに1つ�
 
 2つとも行がない間は、見本の夜になる。片方だけや、形がおかしい時は当直画面がエラーになり、理由は Vercel のログに出る。
 
+### 入れた後の夜を直す
+
+Table Editor で1行ずつ直すと、その間は新しい本文と古い正解の組で判定される。SQL Editor で2つをまとめて更新する (`1` は夜の番号)。
+
+```sql
+begin;
+update public.nights set content = $json$ ここに public.json $json$::jsonb, updated_at = now() where night = 1;
+update public.night_answers set content = $json$ ここに secret.json $json$::jsonb, updated_at = now() where night = 1;
+commit;
+```
+
 本物の夜はコミットしない。手元に置く時は `private/` に置く。
 
 ## テスト

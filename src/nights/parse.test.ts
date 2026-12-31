@@ -93,3 +93,9 @@ test("調べ先の中身は、1つでも複数でも配列になる", () => {
   Object.assign(d.night.items[0]!, { body: [] });
   expect(() => parse(d)).toThrow("items.0.body");
 });
+
+test("回答で受け付けない長さの id はエラー", () => {
+  const d = data();
+  Object.assign(d.night.causes[0]!, { id: "a".repeat(65) });
+  expect(() => parse(d)).toThrow("causes.0.id");
+});

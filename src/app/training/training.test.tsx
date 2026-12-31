@@ -17,9 +17,31 @@ afterEach(() => {
 });
 
 test("ブラウザに渡す形には、正解と外した時の言葉が無い", async () => {
-  const shown = JSON.stringify(publicTraining(await loadTraining()));
-  expect(shown).not.toContain("answer");
-  expect(shown).not.toContain("miss");
+  // 決めた項目のほかが混ざったら落ちるように、全体を比べる
+  expect(publicTraining(await loadTraining())).toStrictEqual({
+    title: "見本の研修",
+    steps: [
+      {
+        say: "これは見本の説明です。",
+        mood: "calm",
+        show: [],
+        question: {
+          text: "見本の問いです。",
+          choices: [
+            { id: "a", label: "見本の選択肢A" },
+            { id: "b", label: "見本の選択肢B" },
+          ],
+        },
+      },
+      {
+        say: "見本の締めです。",
+        mood: "smile",
+        scene: "erase",
+        show: [{ type: "terminal", command: "sample", output: "見本の出力" }],
+        question: undefined,
+      },
+    ],
+  });
 });
 
 test("正解はサーバーで判定する", async () => {

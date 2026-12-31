@@ -43,7 +43,7 @@ export function Training({ training }: { training: PublicTraining }) {
       </p>
 
       <Stage
-        scene={{ people: ["senpai", "you"], event: step.scene }}
+        scene={{ people: step.scene === "leave" ? ["you"] : ["senpai", "you"], event: step.scene }}
         looks={{ senpai: { ...senpai.look, mood }, you: { ...myLook(profile), mood: profile.mood } }}
         speaker="senpai"
       />

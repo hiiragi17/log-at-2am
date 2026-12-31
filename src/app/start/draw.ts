@@ -3,7 +3,7 @@
  * t は開いてからの秒数。
  */
 import type { Profile } from "@/lib/profile";
-import { catSleepy } from "../title/sprites";
+import { catSleepy, type Sprite } from "../title/sprites";
 
 export const WIDTH = 128;
 export const HEIGHT = 80;
@@ -262,21 +262,26 @@ export function person(rect: Rect, p: Look, t: number) {
   }
 }
 
+/** 体としっぽのある猫。(x, y) は顔の左上で、足の先は y + 18 */
+export function sittingCat(rect: Rect, x: number, y: number, t: number, face: Sprite = catSleepy) {
+  rect(x + 2, y + 10, 10, 5, "#fff6e8");
+  rect(x + 3, y + 10, 4, 3, "#f2ae5f");
+  rect(x - 1, y + 6 + (Math.floor(t * 2) % 2), 2, 8, "#f2ae5f");
+  rect(x, y + 13, 3, 2, "#f2ae5f");
+  [3, 9].forEach((dx) => rect(x + dx, y + 15, 3, 3, "#fff6e8"));
+  face.map.forEach((row, dy) =>
+    [...row].forEach((key, dx) => {
+      if (key !== ".") rect(x + dx, y + dy, 1, 1, face.colors[key]!);
+    }),
+  );
+}
+
 /** 猫は左から歩いてきて、足元に座る */
 function cat(rect: Rect, t: number) {
   const arrived = t >= 2.5;
   const x = arrived ? 34 : Math.round(-16 + (t / 2.5) * 50);
   const y = 60 - (!arrived && Math.floor(t * 6) % 2 ? 1 : 0);
-  rect(x + 2, y + 10, 10, 5, "#fff6e8");
-  rect(x + 3, y + 10, 4, 3, "#f2ae5f");
-  rect(x - 1, y + 6 + (Math.floor(t * 2) % 2), 2, 8, "#f2ae5f");
-  rect(x, y + 13, 3, 2, "#f2ae5f");
-  [3, 9].forEach((dx) => rect(x + dx, y + 15, 3, 2, "#fff6e8"));
-  catSleepy.map.forEach((row, dy) =>
-    [...row].forEach((key, dx) => {
-      if (key !== ".") rect(x + dx, y + dy, 1, 1, catSleepy.colors[key]!);
-    }),
-  );
+  sittingCat(rect, x, y, t);
 }
 
 export function draw(rect: Rect, profile: Profile, t: number) {

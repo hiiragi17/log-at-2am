@@ -1,0 +1,11 @@
+{
+  "title": "見本のプロローグ",
+  "lines": [
+    { "who": "narration", "text": "ここは見本の地の文です。", "scene": "door" },
+    { "who": "senpai", "mood": "sleepy", "text": "{name}さん、これは見本のせりふです。" },
+    { "who": "you", "mood": "surprise", "text": "見本のへんじです。" },
+    { "who": "record", "text": "00:00:00 見本の記録　名前: {name}" },
+    { "who": "log", "mood": "surprise", "text": "にゃー (見本)" },
+    { "who": "paper", "text": "見本の紙切れ。" }
+  ]
+}

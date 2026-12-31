@@ -1,0 +1,151 @@
+/* 画面の高さいっぱいに使い、ボタンを下に置いて親指で押せるようにする */
+.prologue {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  min-height: calc(100dvh - 48px);
+  margin: 0 auto;
+}
+
+.stage {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid #56678f;
+  border-radius: 8px;
+  image-rendering: pixelated;
+}
+
+.bottom {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-top: 8px;
+  background: var(--bg);
+}
+
+.prologue h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.count {
+  margin: 0;
+  font-size: 13px;
+  color: #9eaaca;
+}
+
+/* せりふの長さで、ボタンの位置が動かないようにする */
+.scene {
+  min-height: 160px;
+  padding-top: 16px;
+  /* 言葉の切れ目で折り返す (auto-phrase が無いブラウザでは、行の長さをそろえるだけ) */
+  line-break: strict;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+.say {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.mine {
+  flex-direction: row-reverse;
+}
+
+.say p {
+  flex: 1;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #56678f;
+  border-radius: 10px;
+  background: #1c2540;
+}
+
+.say b {
+  display: block;
+  font-size: 13px;
+  color: #ffb547;
+}
+
+.portrait {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  background: #27305a;
+  image-rendering: pixelated;
+}
+
+.narration {
+  margin: 16px 0;
+  text-align: center;
+}
+
+.record {
+  padding: 14px;
+  border: 1px solid #56678f;
+  border-radius: 6px;
+  background: #05070f;
+  color: #ff7a72;
+  font: 14px/1.8 ui-monospace, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+.paper {
+  padding: 20px;
+  border-radius: 4px;
+  background: #f4e9c1;
+  color: #3a2a10;
+  white-space: pre-line;
+  transform: rotate(-1.5deg);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.next,
+.go {
+  flex: 1;
+}
+
+.prologue a.go {
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  background: #ffb547;
+  color: #231600;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.actions button.back {
+  background: #121a2e;
+  color: #e9edf8;
+  box-shadow: inset 0 0 0 2px #56678f;
+}
+
+.skip {
+  text-align: center;
+}
+
+/* PC は、ゲームの画面のように中央へ大きく置く */
+@media (min-width: 768px) {
+  .prologue {
+    max-width: 720px;
+    min-height: 0;
+  }
+
+  .scene {
+    font-size: 18px;
+  }
+
+  .bottom {
+    position: static;
+  }
+}

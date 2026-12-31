@@ -1,0 +1,103 @@
+.start {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.start h1 {
+  font-size: 20px;
+}
+
+.start h2 {
+  margin: 20px 0 8px;
+  font-size: 15px;
+  color: #9eaaca;
+}
+
+.start input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #56678f;
+  border-radius: 8px;
+  background: #1c2540;
+  color: inherit;
+  font: inherit;
+}
+
+/* 下の選択肢を選びながら姿が見えるように、上に残す */
+.preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  overflow: hidden;
+  border: 1px solid #56678f;
+  border-radius: 8px;
+  background: #1c2540;
+  box-shadow: 0 0 0 6px var(--bg);
+}
+
+.stage {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+/* 横向きのスマホなど、高さが無い時は固定しない (選択肢が隠れて押せなくなる) */
+@media (max-height: 480px) {
+  .preview {
+    position: static;
+  }
+}
+
+.preview p {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  padding: 4px 12px;
+}
+
+.preview small {
+  color: #9eaaca;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #9eaaca;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.picks button {
+  min-width: 48px;
+  padding: 8px 14px;
+  border: 2px solid #56678f;
+  background: #1c2540;
+  color: #e9edf8;
+}
+
+.picks button[aria-pressed="true"] {
+  border-color: #ffb547;
+  box-shadow: 0 0 0 3px #ffb547;
+}
+
+.go {
+  display: block;
+  min-height: 48px;
+  margin-top: 24px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  background: #ffb547;
+  color: #231600;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.start a.go {
+  color: #231600;
+}

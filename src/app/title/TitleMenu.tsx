@@ -10,7 +10,7 @@ export function TitleMenu() {
 
   return (
     <div className={styles.menu}>
-      <Link href="/night" className={styles.start}>
+      <Link href="/start" className={styles.start}>
         はじめから
       </Link>
       <button type="button" className={styles.sub} onClick={() => setPressed(true)}>

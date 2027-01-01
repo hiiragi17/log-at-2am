@@ -2,7 +2,9 @@
  * タイトル画面の夜。雰囲気だけの作り物で、本編の手がかりは入れない。
  * t は1周の中の秒数。
  */
-import { catSleepy, catSurprise, senpaiSleepy, senpaiSurprise, shadow, type Sprite } from "./sprites";
+import { CAST } from "../prologue/cast";
+import { CX, person, TOP } from "../start/draw";
+import { catSleepy, catSurprise, shadow, type Sprite } from "./sprites";
 
 export const WIDTH = 180;
 export const HEIGHT = 120;
@@ -147,16 +149,16 @@ export function draw(g: CanvasRenderingContext2D, t: number, font: string) {
   rect(121, 38, 3, 7 + (Math.floor(t) % 2), "#f2ae5f");
   sprite(two ? catSurprise : catSleepy, 105, 26 + (two ? -1 : breath), 1);
 
-  /* 机と当直の先輩 */
-  const headY = two ? 62 : 64 + breath;
-  rect(14, headY + 18, 22, 14, "#5b7fb8");
-  sprite(two ? senpaiSurprise : senpaiSleepy, 13, headY, 2);
+  /* 当直の先輩と机。先輩はプロローグと同じ絵で、机の板が足を隠す */
+  const look = { ...CAST.senpai.look, mood: two ? "surprise" : "sleepy" } as const;
+  person((x, y, w, h, color) => rect(x + 25 - CX, y + 58 - TOP, w, h, color), look, t);
   rect(4, 88, 52, 4, "#8a6a4a");
+  rect(7, 92, 46, 18, "#5a4230");
   rect(7, 92, 3, 22, "#6a4f38");
   rect(50, 92, 3, 22, "#6a4f38");
-  rect(36, 73, 18, 13, "#8fa0c8");
-  rect(38, 75, 14, 9, two ? (blink ? "#7a2e3a" : "#5c222e") : "#1f5e4a");
-  rect(43, 86, 4, 2, "#6b7aa6");
+  rect(38, 73, 18, 13, "#8fa0c8");
+  rect(40, 75, 14, 9, two ? (blink ? "#7a2e3a" : "#5c222e") : "#1f5e4a");
+  rect(45, 86, 4, 2, "#6b7aa6");
   rect(9, 83, 5, 5, "#e9edf8");
   if (!two && t < 4) {
     const rise = Math.floor(t * 2) % 3;

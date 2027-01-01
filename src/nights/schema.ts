@@ -87,6 +87,9 @@ export const nightSecretSchema = z.strictObject({
     change: z.strictObject({ did: text, symptom: text, message: text }),
     /** 同じ id の調べ先は中身を差し替え、新しい id は増える */
     items: z.array(item),
+    /** 直した後に選択肢が変わる夜だけ書く。書くと、1つ目の選択肢とまるごと入れ替わる */
+    causes: z.array(choice).min(2).optional(),
+    fixes: z.array(choice).min(2).optional(),
   }),
   why: z.strictObject({ cause: why, fix: why, evidence: why }),
   hints: z.strictObject({ 1: z.array(hint).min(1), 2: z.array(hint).min(1) }),

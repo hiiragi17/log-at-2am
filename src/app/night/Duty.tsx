@@ -33,6 +33,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
   const stage = second ? 2 : 1;
   const items = second ? mergeItems(night.items, second.items) : night.items;
   const banner = second?.banner ?? night.banner;
+  const now = { ...night, causes: second?.causes ?? night.causes, fixes: second?.fixes ?? night.fixes };
   const added = found.map((id) => items.find((i) => i.id === id)?.name).join("、");
 
   const reset = () => {
@@ -159,7 +160,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
       {view === "diagnose" ? (
         <Diagnose
           key={`${stage}-${state.wrong}-${minutes}`}
-          night={night}
+          night={now}
           memos={memos}
           picks={picks}
           onPick={setPicks}

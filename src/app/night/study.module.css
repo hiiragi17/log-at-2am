@@ -1,0 +1,101 @@
+.say {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #1b2542;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.stepper span {
+  flex: 1;
+}
+
+.stepper button {
+  width: 48px;
+  min-height: 48px;
+  font-size: 20px;
+}
+
+.stepper b {
+  min-width: 2em;
+  font-size: 20px;
+  text-align: center;
+}
+
+.staff {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.staff li {
+  padding: 6px 2px;
+  border: 2px solid #304066;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.staff small {
+  display: block;
+  color: #9eaaca;
+}
+
+.log {
+  display: grid;
+  gap: 4px;
+}
+
+.log button {
+  padding: 10px;
+  border: 2px solid #304066;
+  background: #0b1122;
+  color: #e9edf8;
+  font: 12px ui-monospace, Menlo, Consolas, monospace;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.log button:disabled {
+  opacity: 1;
+}
+
+.staff li.good,
+.log button.good {
+  border-color: #6fd8b6;
+}
+
+.staff li.bad,
+.log button.bad {
+  border-color: #ff7a72;
+}
+
+.formula {
+  font-size: 22px;
+  text-align: center;
+}
+
+.learned {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 2px solid #6fd8b6;
+  border-radius: 6px;
+}
+
+.skip {
+  text-align: center;
+}
+
+.skip button {
+  border: 0;
+  background: none;
+  color: #9eaaca;
+  text-decoration: underline;
+}

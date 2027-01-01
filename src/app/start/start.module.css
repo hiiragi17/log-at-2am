@@ -144,3 +144,70 @@
   padding: 0;
   border: 0;
 }
+
+.card {
+  overflow: hidden;
+  border: 1px solid #56678f;
+  border-radius: 8px;
+  background: #1c2540;
+}
+
+/* 人と猫が入る高さだけ残して、上下の余白を切る */
+.card canvas {
+  aspect-ratio: 11 / 5;
+  object-fit: cover;
+  object-position: 50% 96%;
+}
+
+.card p {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  padding: 4px 12px;
+}
+
+.card small {
+  color: #9eaaca;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips a {
+  display: block;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #56678f;
+  border-radius: 99px;
+  color: #e9edf8;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.account p {
+  margin: 0;
+}
+
+.account button {
+  padding: 6px 14px;
+  border: 1px solid #56678f;
+  background: transparent;
+  color: #9eaaca;
+  font-size: 13px;
+}

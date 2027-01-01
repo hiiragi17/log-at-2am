@@ -19,7 +19,8 @@ export function MyPage({ nights, email }: { nights: NightCard[]; email: string |
         <Link href="/">← トップへ</Link>
       </p>
       <h1>マイページ</h1>
-      <div className={styles.preview}>
+      {/* 絵は低く切り出して、夜の一覧がすぐ見えるようにする */}
+      <div className={styles.card}>
         <Portrait profile={profile} />
         <p>
           <b>{displayName(profile)}</b>
@@ -45,18 +46,14 @@ export function MyPage({ nights, email }: { nights: NightCard[]; email: string |
         ))}
       </ul>
 
-      <h2>ふりかえる</h2>
-      <ul className={styles.links}>
+      <h2>ふりかえる・設定</h2>
+      <ul className={styles.chips}>
         <li>
           <Link href="/prologue">プロローグ「はじめての当直」</Link>
         </li>
         <li>
           <Link href="/training">先輩との研修</Link>
         </li>
-      </ul>
-
-      <h2>設定</h2>
-      <ul className={styles.links}>
         <li>
           <Link href="/start?edit=1">名前と見た目を変える</Link>
         </li>
@@ -64,7 +61,7 @@ export function MyPage({ nights, email }: { nights: NightCard[]; email: string |
 
       {email !== null && (
         // 次にこの端末を使う人に、姿が残らないようにする
-        <form action={signOut} onSubmit={() => saveProfile(defaultProfile)}>
+        <form className={styles.account} action={signOut} onSubmit={() => saveProfile(defaultProfile)}>
           <p className={styles.note}>{email} でログイン中</p>
           <button type="submit">ログアウト</button>
         </form>

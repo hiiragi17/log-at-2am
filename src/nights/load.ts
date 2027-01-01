@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { parseNight } from "./parse";
 import samplePublic from "./sample/public.json";
 import sampleSecret from "./sample/secret.json";
@@ -23,16 +23,9 @@ function withVersion(night: unknown, answers: unknown) {
 /** 見本があるのは第1夜だけ */
 const sample = (no: number) => (no === 1 ? withVersion(samplePublic, sampleSecret) : null);
 
-/** 秘密キーを持つクライアント。未設定なら null */
-function admin() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  return url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
-}
-
 /** 遊べる夜の番号と見出し。第1夜は、入れる前でも見本が出る */
 export async function listNights() {
-  const supabase = admin();
+  const supabase = createAdminClient();
   const { data, error } = supabase
     ? await supabase.from("nights").select("night, no:content->>no, title:content->>title").order("night")
     : { data: null, error: null };
@@ -44,7 +37,7 @@ export async function listNights() {
 
 /** その番号の夜が無ければ null */
 export async function loadNight(no = 1) {
-  const supabase = admin();
+  const supabase = createAdminClient();
   if (!supabase) return sample(no);
 
   const read = (table: "nights" | "night_answers") =>

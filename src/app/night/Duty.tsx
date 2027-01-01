@@ -10,7 +10,7 @@ import { ItemBody } from "./ItemBody";
 import { NightTalk } from "./NightTalk";
 import type { Verdict } from "./judge";
 import styles from "./night.module.css";
-import { Result } from "./Result";
+import { Result, UnsavedAlert } from "./Result";
 
 type Stage2 = Extract<Verdict, { kind: "fixed" }>["stage2"];
 type Clear = Extract<Verdict, { kind: "cleared" }>["clear"];
@@ -134,12 +134,19 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
     return <NightTalk title={`${night.no}　通知の前`} lines={night.talk} doneLabel="現場へ向かう" onDone={() => setBriefed(true)} />;
   }
 
-  if (clear && !debriefed) {
-    return <NightTalk title={`${night.no}　夜明け`} lines={clear.talk} doneLabel="結果を見る" onDone={() => setDebriefed(true)} />;
-  }
-
   if (clear) {
     const save = unsaved && { stale, failed, sending, retry: resave };
+    if (!debriefed) {
+      return (
+        <NightTalk
+          title={`${night.no}　夜明け`}
+          lines={clear.talk}
+          doneLabel="結果を見る"
+          onDone={() => setDebriefed(true)}
+          notice={save && <UnsavedAlert {...save} />}
+        />
+      );
+    }
     return <Result clear={clear} state={state} unsaved={save} onAgain={reset} />;
   }
 

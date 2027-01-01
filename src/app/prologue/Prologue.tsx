@@ -28,10 +28,13 @@ export function StoryPlayer({ story, done, skip }: Props) {
 
   const myName = cutName(profile.name.trim());
   // 名前を決めていない人は「新人さん」「君」と呼ぶか、呼びかけを省く。記号を含む名前でも、そのまま出す
-  const text = line.text
-    .replaceAll("{name}", () => myName || "新人")
-    .replaceAll("{you}", () => myName || "君")
-    .replaceAll("{call}", () => (myName ? `${myName}、` : ""));
+  // まとめて1回で置き換えるので、名前に {call} などが入っていても、そのまま出る
+  const names: Record<string, string> = {
+    "{name}": myName || "新人",
+    "{you}": myName || "君",
+    "{call}": myName ? `${myName}、` : "",
+  };
+  const text = line.text.replace(/\{(?:name|you|call)\}/g, (key) => names[key]!);
 
   const speaker = () => {
     if (!("mood" in line)) return null;

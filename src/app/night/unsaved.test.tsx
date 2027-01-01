@@ -1,0 +1,36 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import samplePublic from "@/nights/sample/public.json";
+import sampleSecret from "@/nights/sample/secret.json";
+import { parseNight } from "@/nights/parse";
+import { Duty } from "./Duty";
+
+const { night, secret } = parseNight(samplePublic, sampleSecret);
+const { story, takeaway, review, par, talk, line } = secret.clear;
+
+// 記録に失敗した返事を作る
+vi.mock("./actions", () => ({
+  askHint: vi.fn(),
+  submitAnswer: vi.fn(async () => ({ kind: "cleared", saved: false, clear: { story, takeaway, review, par, talk, line } })),
+}));
+
+afterEach(cleanup);
+
+const click = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+
+test("記録できなかった時は、夜明けの会話中から知らせる", async () => {
+  render(<Duty no={1} night={night} version="v" />);
+  click(/^(会話を飛ばす|現場へ向かう)$/);
+  click(/見本の手がかり1/);
+  click(/^原因を特定する/);
+  for (const choice of [/見本の原因A/, /見本の直し方A/]) {
+    fireEvent.click(screen.getByRole("radio", { name: choice }));
+    click(/^次へ/);
+  }
+  fireEvent.click(screen.getByRole("radio", { name: /見本のメモ1/ }));
+  click(/^反映する/);
+
+  expect((await screen.findByRole("alert")).textContent).toContain("記録できませんでした");
+  expect(screen.getByText("ここに解決後の会話が入ります。")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "もう一度記録する" })).toBeTruthy();
+});

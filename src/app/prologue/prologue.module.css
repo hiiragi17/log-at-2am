@@ -134,6 +134,18 @@
   text-align: center;
 }
 
+/* 飛ばすのがボタンの画面でも、リンクと同じ見た目にする */
+.skip .skipButton {
+  width: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  color: var(--link, #ffb547);
+  box-shadow: none;
+  font-weight: 400;
+  text-decoration: underline;
+}
+
 /* 研修の画面と選択肢 */
 .screen {
   margin-top: 12px;

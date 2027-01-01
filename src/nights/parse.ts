@@ -48,6 +48,8 @@ export function parseNight(publicData: unknown, secretData: unknown): { night: N
   unique(secret.stage2.items, "stage2.items");
   unique(night.causes, "causes");
   unique(night.fixes, "fixes");
+  unique(secret.stage2.causes ?? [], "stage2.causes");
+  unique(secret.stage2.fixes ?? [], "stage2.fixes");
 
   const items = [...night.items, ...secret.stage2.items];
   const itemIds = items.map((i) => i.id);
@@ -72,14 +74,19 @@ export function parseNight(publicData: unknown, secretData: unknown): { night: N
     }
   }
 
-  const causeIds = night.causes.map((c) => c.id);
-  const fixIds = night.fixes.map((f) => f.id);
+  const ids = (list: { id: string }[]) => list.map((c) => c.id);
+  const choices = {
+    1: { cause: ids(night.causes), fix: ids(night.fixes) },
+    2: { cause: ids(secret.stage2.causes ?? night.causes), fix: ids(secret.stage2.fixes ?? night.fixes) },
+  };
+  const causeIds = [...choices[1].cause, ...choices[2].cause];
+  const fixIds = [...choices[1].fix, ...choices[2].fix];
   for (const stage of [1, 2] as const) {
     // 1つ目の場面では、後から増える調べ先は使えない
     const usable = stage === 1 ? firstIds : itemIds;
     const answer = secret.answers[stage];
-    known(causeIds, answer.cause, `answers.${stage}.cause`);
-    known(fixIds, answer.fix, `answers.${stage}.fix`);
+    known(choices[stage].cause, answer.cause, `answers.${stage}.cause`);
+    known(choices[stage].fix, answer.fix, `answers.${stage}.fix`);
     for (const id of answer.evidence) known(usable, id, `answers.${stage}.evidence`);
     for (const hint of secret.hints[stage]) {
       if (hint.item !== null) known(usable, hint.item, `hints.${stage}`);

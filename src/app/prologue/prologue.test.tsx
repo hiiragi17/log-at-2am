@@ -76,3 +76,10 @@ test("場面ごとに絵が変わる", () => {
   const events = [undefined, "door", "bristle", "erase", "note"] as const;
   expect(new Set(events.map(picture)).size).toBe(events.length);
 });
+
+test("名前に置き換え用の記号が入っていても、そのまま出す", async () => {
+  saveProfile({ ...defaultProfile, name: "{call}" });
+  render(<Prologue story={await loadPrologue()} />);
+  next();
+  expect(screen.getByText("{call}さん、これは見本のせりふです。")).toBeTruthy();
+});

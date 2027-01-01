@@ -3,11 +3,31 @@ import type { Verdict } from "./judge";
 import { clock, score, type DutyState } from "./dutyState";
 import styles from "./night.module.css";
 
+/** 記録できていない時だけ */
+export type Unsaved = { stale: boolean; failed: boolean; sending: boolean; retry: () => void };
+
+/** クリアを記録できなかった知らせ。夜明けの会話と結果の両方で出す */
+export function UnsavedAlert({ stale, failed, sending, retry }: Unsaved) {
+  return (
+    <div role="alert" className={styles.alert}>
+      {stale ? (
+        "クリアを記録できませんでした。夜の内容が更新されたので、もう一度遊ぶと記録できます。"
+      ) : (
+        <>
+          <p>クリアを記録できませんでした。{failed && "通信に失敗しました。"}</p>
+          <button type="button" disabled={sending} onClick={retry}>
+            もう一度記録する
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 type Props = {
   clear: Extract<Verdict, { kind: "cleared" }>["clear"];
   state: DutyState;
-  /** 記録できていない時だけ */
-  unsaved: { stale: boolean; failed: boolean; sending: boolean; retry: () => void } | null;
+  unsaved: Unsaved | null;
   onAgain: () => void;
 };
 
@@ -16,20 +36,7 @@ export function Result({ clear, state, unsaved, onAgain }: Props) {
   return (
     <main className={styles.night}>
       <h1>復旧！　夜が明けました</h1>
-      {unsaved && (
-        <div role="alert" className={styles.alert}>
-          {unsaved.stale ? (
-            "クリアを記録できませんでした。夜の内容が更新されたので、もう一度遊ぶと記録できます。"
-          ) : (
-            <>
-              <p>クリアを記録できませんでした。{unsaved.failed && "通信に失敗しました。"}</p>
-              <button type="button" disabled={unsaved.sending} onClick={unsaved.retry}>
-                もう一度記録する
-              </button>
-            </>
-          )}
-        </div>
-      )}
+      {unsaved && <UnsavedAlert {...unsaved} />}
       <p className={styles.rank}>
         {rank} <small>{points}点</small>
       </p>
@@ -49,6 +56,8 @@ export function Result({ clear, state, unsaved, onAgain }: Props) {
       <p className={styles.text}>{clear.story}</p>
       <h2>持ち帰り</h2>
       <p className={styles.text}>{clear.takeaway}</p>
+      <h2>引き継ぎノートに増えた一行</h2>
+      <p className={styles.text}>{clear.line}</p>
       <h2>手がかりの振り返り</h2>
       <ul className={styles.memo}>
         {clear.review.map((r, i) => (

@@ -50,3 +50,14 @@ test("点数は目安の時間を超えた分だけ下がる", () => {
     { points: 10, rank: "C" },
   ]);
 });
+
+test("夜明けの会話に紙切れの行がなければ、紙切れを最後に足す", () => {
+  const talk = (s: typeof secret) => {
+    const verdict = judge(s, { ...right, stage: 2, evidence: "s4" });
+    return verdict.kind === "cleared" ? verdict.clear.talk : [];
+  };
+  expect(talk(secret)).toEqual([...secret.clear.talk, { who: "page", text: secret.clear.page }]);
+
+  const written = { ...secret, clear: { ...secret.clear, talk: [{ who: "page", text: "見本の紙切れ" }] } };
+  expect(talk(written)).toEqual(written.clear.talk);
+});

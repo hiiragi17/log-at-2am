@@ -7,15 +7,20 @@ import { askHint, submitAnswer } from "./actions";
 import { Diagnose, noPicks, type Picks } from "./Diagnose";
 import { advance, called, clock, isDone, isVisible, mergeItems, miss, start, toggleItem, weak } from "./dutyState";
 import { ItemBody } from "./ItemBody";
+import { NightTalk } from "./NightTalk";
 import type { Verdict } from "./judge";
 import styles from "./night.module.css";
-import { Result } from "./Result";
+import { Result, UnsavedAlert } from "./Result";
 
 type Stage2 = Extract<Verdict, { kind: "fixed" }>["stage2"];
 type Clear = Extract<Verdict, { kind: "cleared" }>["clear"];
 
 export function Duty({ no, night, version }: { no: number; night: NightPublic; version: string }) {
   const [state, setState] = useState(start);
+  /** 夜の前の会話を見終わったか。遊び直す時は、もう出さない */
+  const [briefed, setBriefed] = useState(false);
+  /** クリアした後の会話を見終わったか */
+  const [debriefed, setDebriefed] = useState(false);
   const [view, setView] = useState<"look" | "memo" | "diagnose" | "fixed">("look");
   const [picks, setPicks] = useState<Picks>(noPicks);
   const [firstStep, setFirstStep] = useState(0);
@@ -33,6 +38,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
   const stage = second ? 2 : 1;
   const items = second ? mergeItems(night.items, second.items) : night.items;
   const banner = second?.banner ?? night.banner;
+  const now = { ...night, causes: second?.causes ?? night.causes, fixes: second?.fixes ?? night.fixes };
   const added = found.map((id) => items.find((i) => i.id === id)?.name).join("、");
 
   const reset = () => {
@@ -44,6 +50,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
     setHint("");
     setSecond(null);
     setClear(null);
+    setDebriefed(false);
     setUnsaved(null);
     setFailed(false);
   };
@@ -123,8 +130,23 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
       window.scrollTo?.(0, 0);
     });
 
+  if (!briefed) {
+    return <NightTalk title={`${night.no}　通知の前`} lines={night.talk} doneLabel="現場へ向かう" onDone={() => setBriefed(true)} />;
+  }
+
   if (clear) {
     const save = unsaved && { stale, failed, sending, retry: resave };
+    if (!debriefed) {
+      return (
+        <NightTalk
+          title={`${night.no}　夜明け`}
+          lines={clear.talk}
+          doneLabel="結果を見る"
+          onDone={() => setDebriefed(true)}
+          notice={save && <UnsavedAlert {...save} />}
+        />
+      );
+    }
     return <Result clear={clear} state={state} unsaved={save} onAgain={reset} />;
   }
 
@@ -159,7 +181,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
       {view === "diagnose" ? (
         <Diagnose
           key={`${stage}-${state.wrong}-${minutes}`}
-          night={night}
+          night={now}
           memos={memos}
           picks={picks}
           onPick={setPicks}

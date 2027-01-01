@@ -99,3 +99,15 @@ test("回答で受け付けない長さの id はエラー", () => {
   Object.assign(d.night.causes[0]!, { id: "a".repeat(65) });
   expect(() => parse(d)).toThrow("causes.0.id");
 });
+
+test("直した後の選択肢を書くと、2つ目の正解はその中から選ぶ", () => {
+  const d = data();
+  const stage2 = d.secret.stage2 as { causes?: { id: string; label: string }[] };
+  stage2.causes = [
+    { id: "later-1", label: "見本の原因1" },
+    { id: "later-2", label: "見本の原因2" },
+  ];
+  expect(() => parse(d)).toThrow("answers.2.cause");
+  d.secret.answers["2"].cause = "later-2";
+  expect(() => parse(d)).not.toThrow();
+});

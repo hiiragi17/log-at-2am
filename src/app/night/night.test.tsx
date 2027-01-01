@@ -17,11 +17,14 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+/** 夜を開いて、前の会話を飛ばす */
+const skipTalk = () => fireEvent.click(screen.getByRole("button", { name: /^(会話を飛ばす|現場へ向かう)$/ }));
 const open = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const time = () => screen.getByLabelText("ゲーム内の時刻").textContent;
 
 test("調べると時間が進み、調べ先が増える", async () => {
   render(await NightPage({ searchParams: Promise.resolve({}) }));
+  skipTalk();
   expect(time()).toBe("02:00");
   expect(screen.queryByRole("button", { name: /見本の手がかり2/ })).toBeNull();
 
@@ -35,6 +38,7 @@ test("調べると時間が進み、調べ先が増える", async () => {
 
 test("開き直しても時間は進まない", async () => {
   render(await NightPage({ searchParams: Promise.resolve({}) }));
+  skipTalk();
   open(/見本のグラフ/);
   expect(screen.getByRole("img", { name: /推移のグラフ/ })).toBeTruthy();
   open(/見本のグラフ/);
@@ -45,6 +49,7 @@ test("開き直しても時間は進まない", async () => {
 
 test("調べた内容はメモに残り、戻っても進み具合は変わらない", async () => {
   render(await NightPage({ searchParams: Promise.resolve({}) }));
+  skipTalk();
   open(/見本の手がかり1/);
   open(/^メモ/);
   expect(screen.getByText("見本のメモ1")).toBeTruthy();
@@ -55,6 +60,7 @@ test("調べた内容はメモに残り、戻っても進み具合は変わら�
 
 test("2つ目の場面の調べ先と正解は画面に出ない", async () => {
   render(await NightPage({ searchParams: Promise.resolve({}) }));
+  skipTalk();
   expect(screen.queryByText("2つ目の場面の手がかり")).toBeNull();
 });
 
@@ -72,6 +78,7 @@ function answer(cause: RegExp, fix: RegExp, evidence: RegExp) {
 
 test("外すとお客さんが離れ、2回直すと解説が出る", async () => {
   render(await NightPage({ searchParams: Promise.resolve({}) }));
+  skipTalk();
   open(/見本の手がかり1/);
   open(/^原因を特定する/);
   choose(/見本の原因B/);
@@ -96,7 +103,10 @@ test("外すとお客さんが離れ、2回直すと解説が出る", async () =
   open(/2つ目の場面の手がかり/);
   open(/^原因を特定する/);
   answer(/見本の原因A/, /見本の直し方A/, /見本のメモ3/);
-  expect(await screen.findByText(/復旧/)).toBeTruthy();
+  // 夜明けの会話の後で、結果が出る
+  expect(await screen.findByText("ここに解決後の会話が入ります。")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /^(会話を飛ばす|結果を見る)$/ }));
+  expect(screen.getByText(/復旧/)).toBeTruthy();
   expect(screen.getByText("ここに起きていたことの解説が入ります。")).toBeTruthy();
 
   open(/もう一度/);
@@ -105,6 +115,7 @@ test("外すとお客さんが離れ、2回直すと解説が出る", async () =
 
 test("直す前の記録は根拠にならない", async () => {
   render(await NightPage({ searchParams: Promise.resolve({}) }));
+  skipTalk();
   open(/見本の手がかり1/);
   open(/^原因を特定する/);
   answer(/見本の原因A/, /見本の直し方A/, /見本のメモ1/);
@@ -117,6 +128,7 @@ test("直す前の記録は根拠にならない", async () => {
 
 test("ヒントは3分進む。同じヒントでは進まない", async () => {
   render(await NightPage({ searchParams: Promise.resolve({}) }));
+  skipTalk();
   open(/^ヒント/);
   expect((await screen.findByRole("status")).textContent).toContain("まず見本の手がかり1");
   expect(time()).toBe("02:03");
@@ -127,6 +139,7 @@ test("ヒントは3分進む。同じヒントでは進まない", async () => {
 
 test("ヒントの返事を待つ間は、原因の特定に移れない", async () => {
   render(await NightPage({ searchParams: Promise.resolve({}) }));
+  skipTalk();
   const diagnose = () => screen.getByRole("button", { name: "原因を特定する" });
   open(/^ヒント/);
   expect(diagnose()).toHaveProperty("disabled", true);
@@ -140,6 +153,7 @@ test("時刻の表し方", () => {
 test("開いた後に夜が変わっていたら、時間を進めずに知らせる", async () => {
   const { night } = parseNight(samplePublic, sampleSecret);
   render(<Duty no={1} night={night} version="old" />);
+  skipTalk();
   open(/^ヒント/);
   await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("再読み込み"));
   expect(time()).toBe("02:00");
@@ -151,8 +165,18 @@ test("調べ先がまだ無い見出しには一言が出て、増えると消�
   const items = night.items.map((i) => (i === hidden ? { ...i, group: "later" } : i));
   const groups = [...night.groups, { id: "later", title: "あとで増える場所" }];
   render(<Duty no={1} night={{ ...night, items, groups }} version="v" />);
+  skipTalk();
   const note = () => screen.queryByText(/調べると増えることがあります/);
   expect(note()).toBeTruthy();
   open(/見本の手がかり1/);
   expect(note()).toBeNull();
+});
+
+test("夜を開くと、まず前の会話が出て、その後に調べ先が出る", async () => {
+  render(await NightPage({ searchParams: Promise.resolve({}) }));
+  expect(screen.getByText("ここに事件前の会話が入ります。")).toBeTruthy();
+  expect(screen.queryByLabelText("ゲーム内の時刻")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "現場へ向かう" }));
+  expect(time()).toBe("02:00");
 });

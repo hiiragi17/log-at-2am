@@ -19,11 +19,11 @@ export default async function Page() {
 
   const cleared = user ? await loadCleared(user) : [];
   // ログインが未設定の環境では、記録が無いので全部開ける
-  const nights = (await listNights()).map((n) => ({
-    ...n,
-    open: !user || isOpen(n.night, cleared),
-    cleared: cleared.includes(n.night),
-  }));
+  const nights = (await listNights()).map((n) => {
+    const open = !user || isOpen(n.night, cleared);
+    // まだ開いていない夜の題名は、ブラウザに渡さない
+    return { ...n, title: open ? n.title : "", open, cleared: cleared.includes(n.night) };
+  });
 
   return (
     <main className={styles.start}>

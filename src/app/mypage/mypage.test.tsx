@@ -40,3 +40,20 @@ test("クリアした夜は、そう出る", () => {
   expect(screen.getByRole("link", { name: /第1夜.*復旧ずみ/ })).toBeTruthy();
   expect(href(/第2夜/)).toBe("/night?n=2");
 });
+
+test("タブは左右キーで移れて、Tab キーで止まるのは選んでいる1つだけ", () => {
+  render(<MyPage nights={[night(1)]} />);
+  const tab = (name: string) => screen.getByRole("tab", { name });
+  expect([tab("当直").tabIndex, tab("ふりかえる").tabIndex]).toEqual([0, -1]);
+
+  for (const [from, key, to] of [
+    ["当直", "ArrowRight", "ふりかえる"],
+    ["ふりかえる", "ArrowRight", "当直"],
+    ["当直", "ArrowLeft", "ふりかえる"],
+  ] as const) {
+    fireEvent.keyDown(tab(from), { key });
+    expect(tab(to).getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(tab(to));
+    expect([tab(from).tabIndex, tab(to).tabIndex]).toEqual([-1, 0]);
+  }
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { defaultProfile, displayName, getProfile, subscribeProfile } from "@/lib/profile";
 import { Portrait } from "../start/Portrait";
 import styles from "../start/start.module.css";
@@ -16,6 +16,16 @@ const TABS = [
 export function MyPage({ nights }: { nights: NightCard[] }) {
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("duty");
+
+  // タブは左右キーで移る。Tab キーで止まるのは、選んでいる1つだけ
+  const move = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const [next] = TABS[(index + step + TABS.length) % TABS.length]!;
+    setTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  };
 
   return (
     <>
@@ -38,8 +48,18 @@ export function MyPage({ nights }: { nights: NightCard[] }) {
       </div>
 
       <div className={styles.tabs} role="tablist">
-        {TABS.map(([id, label]) => (
-          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls="panel" onClick={() => setTab(id)}>
+        {TABS.map(([id, label], i) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls="panel"
+            tabIndex={tab === id ? 0 : -1}
+            onClick={() => setTab(id)}
+            onKeyDown={(event) => move(event, i)}
+          >
             {label}
           </button>
         ))}

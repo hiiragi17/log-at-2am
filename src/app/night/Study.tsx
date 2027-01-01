@@ -14,6 +14,8 @@ function WindowGame({ game, onClear }: Play<"window">) {
   const [opened, setOpened] = useState(false);
   const waits = Array.from({ length: game.staff }, (_, i) => Math.floor(i / windows) * game.use);
   const errors = waits.filter((w) => w > game.wait).length;
+  // 正解したら、表示が食い違わないように操作を止める
+  const solved = opened && errors === 0;
   const change = (n: number) => {
     setWindows(n);
     setOpened(false);
@@ -26,11 +28,11 @@ function WindowGame({ game, onClear }: Play<"window">) {
       </p>
       <div className={styles.stepper}>
         <span>窓口の数</span>
-        <button type="button" aria-label="窓口を減らす" disabled={windows <= 1} onClick={() => change(windows - 1)}>
+        <button type="button" aria-label="窓口を減らす" disabled={solved || windows <= 1} onClick={() => change(windows - 1)}>
           −
         </button>
         <b>{windows}</b>
-        <button type="button" aria-label="窓口を増やす" disabled={windows >= game.max} onClick={() => change(windows + 1)}>
+        <button type="button" aria-label="窓口を増やす" disabled={solved || windows >= game.max} onClick={() => change(windows + 1)}>
           ＋
         </button>
       </div>
@@ -44,6 +46,7 @@ function WindowGame({ game, onClear }: Play<"window">) {
       </ul>
       <button
         type="button"
+        disabled={solved}
         onClick={() => {
           setOpened(true);
           if (errors === 0) onClear();
@@ -106,6 +109,7 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
   const [values, setValues] = useState(game.factors.map((f) => f.start));
   const [checked, setChecked] = useState(false);
   const total = values.reduce((n, v) => n * v, 1);
+  const solved = checked && total <= game.limit;
   const change = (i: number, v: number) => {
     setValues(values.map((old, j) => (j === i ? v : old)));
     setChecked(false);
@@ -118,13 +122,13 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
         <div key={f.label} className={styles.stepper}>
           <span>{f.label}</span>
           {f.min < f.max && (
-            <button type="button" aria-label={`${f.label}を減らす`} disabled={values[i]! <= f.min} onClick={() => change(i, values[i]! - 1)}>
+            <button type="button" aria-label={`${f.label}を減らす`} disabled={solved || values[i]! <= f.min} onClick={() => change(i, values[i]! - 1)}>
               −
             </button>
           )}
           <b>{values[i]}</b>
           {f.min < f.max && (
-            <button type="button" aria-label={`${f.label}を増やす`} disabled={values[i]! >= f.max} onClick={() => change(i, values[i]! + 1)}>
+            <button type="button" aria-label={`${f.label}を増やす`} disabled={solved || values[i]! >= f.max} onClick={() => change(i, values[i]! + 1)}>
               ＋
             </button>
           )}
@@ -135,6 +139,7 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
       </p>
       <button
         type="button"
+        disabled={solved}
         onClick={() => {
           setChecked(true);
           if (total <= game.limit) onClear();

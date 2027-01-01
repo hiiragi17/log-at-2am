@@ -21,6 +21,7 @@ const games: Game[] = [
 ];
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 const done = () => screen.queryByText("できた！");
+const disabled = (...names: string[]) => names.map((name) => screen.getByRole<HTMLButtonElement>("button", { name }).disabled);
 
 test("3つの予習を順に解くと終わる", () => {
   const onDone = vi.fn();
@@ -32,6 +33,8 @@ test("3つの予習を順に解くと終わる", () => {
   press("窓口を増やす");
   press("窓口を増やす");
   press("店を開ける");
+  // 正解したあとは、値を変えられない
+  expect(disabled("窓口を減らす", "窓口を増やす", "店を開ける")).toEqual([true, true, true]);
   press("次の予習へ");
 
   press("見本の行A");
@@ -42,9 +45,11 @@ test("3つの予習を順に解くと終わる", () => {
 
   press("確かめる");
   expect(screen.getByText(/上限の7を超えています/)).toBeTruthy();
+  expect(done()).toBeNull();
   press("数Aを減らす");
   press("数Aを減らす");
   press("確かめる");
+  expect(disabled("数Aを減らす", "数Aを増やす", "確かめる")).toEqual([true, true, true]);
   press("予習を終える");
   expect(onDone).toHaveBeenCalledOnce();
 });

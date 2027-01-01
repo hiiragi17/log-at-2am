@@ -1,8 +1,12 @@
 // @vitest-environment node
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { defaultProfile } from "./profile";
-import { loadSavedProfile, writeProfile } from "./records";
+import { isOpen, loadSavedProfile, writeCleared, writeProfile } from "./records";
 import type { User } from "./supabase/auth";
+
+const adminUpsert = vi.fn(async () => ({ error: null }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ from: () => ({ upsert: adminUpsert }) }) }));
+afterEach(() => vi.unstubAllEnvs());
 
 const userWith = (row: unknown = null) => {
   const upsert = vi.fn(async () => ({ error: null }));
@@ -31,4 +35,26 @@ test("保存した姿を読む。無ければ null", async () => {
   expect(saved).toEqual({ ...defaultProfile, style: "bob" });
   const named = await loadSavedProfile(userWith({ name: "あなた", avatar: { noName: false } }).user);
   expect(named?.name).toBe("あなた");
+});
+
+test("夜は、前の夜をクリアすると開く", () => {
+  expect(isOpen(1, [])).toBe(true);
+  expect(isOpen(2, [])).toBe(false);
+  expect(isOpen(2, [1])).toBe(true);
+  expect(isOpen(3, [1])).toBe(false);
+});
+
+test("クリアの記録は、本人の権限ではなくサーバーの権限で書く", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("SUPABASE_SECRET_KEY", "dummy");
+  const { user, upsert } = userWith();
+  expect(await writeCleared(user, 2)).toBe(true);
+  expect(adminUpsert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "u1", night: 2 }), { onConflict: "user_id,night" });
+  expect(upsert).not.toHaveBeenCalled();
+});
+
+test("秘密キーがなければ、保存できなかったと返す", async () => {
+  vi.stubEnv("SUPABASE_SECRET_KEY", "");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(await writeCleared(userWith().user, 1)).toBe(false);
 });

@@ -40,7 +40,7 @@ test("まだ調べていない所のヒントを先に出す", () => {
 });
 
 test("形のおかしい引数は受け付けない", async () => {
-  await expect(submitAnswer("v", { ...right, stage: 3 as 1 })).rejects.toThrow();
+  await expect(submitAnswer(1, "v", { ...right, stage: 3 as 1 })).rejects.toThrow();
 });
 
 test("点数は目安の時間を超えた分だけ下がる", () => {

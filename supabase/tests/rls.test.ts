@@ -55,39 +55,38 @@ describe("ログインした人", () => {
     expect(await rows("select best_score from public.progress")).toEqual([{ best_score: 10 }]);
   });
 
-  test("自分の行は書ける", async () => {
-    const updated = await db.query("update public.progress set best_score = 20 where night = 1");
+  test("自分の profiles は書ける", async () => {
+    const updated = await db.query("update public.profiles set name = 'あたらしい'");
     expect(updated.affectedRows).toBe(1);
-    await db.query(`insert into public.progress (user_id, night) values ('${me}', 2)`);
+  });
+
+  test.each([
+    ["作る", `insert into public.progress (user_id, night, cleared_at) values ('${me}', 2, now())`],
+    ["書き換える", "update public.progress set cleared_at = now() where night = 1"],
+    ["消す", "delete from public.progress where night = 1"],
+  ])("自分の progress でも、直接は%sことができない", async (_, sql) => {
+    await expect(db.query(sql)).rejects.toThrow(/permission denied/);
   });
 
   test("自分の行は消せる", async () => {
-    for (const table of ["profiles", "progress"]) {
-      const deleted = await db.query(`delete from public.${table} where user_id = '${me}'`);
-      expect(deleted.affectedRows).toBe(1);
-    }
+    const deleted = await db.query(`delete from public.profiles where user_id = '${me}'`);
+    expect(deleted.affectedRows).toBe(1);
   });
 
   test("他の人の行は、書き換えも削除もできない", async () => {
-    for (const table of ["profiles", "progress"]) {
-      const updated = await db.query(`update public.${table} set updated_at = now() where user_id = '${other}'`);
-      const deleted = await db.query(`delete from public.${table} where user_id = '${other}'`);
-      expect([updated.affectedRows, deleted.affectedRows]).toEqual([0, 0]);
-    }
+    const updated = await db.query(`update public.profiles set updated_at = now() where user_id = '${other}'`);
+    const deleted = await db.query(`delete from public.profiles where user_id = '${other}'`);
+    expect([updated.affectedRows, deleted.affectedRows]).toEqual([0, 0]);
   });
 
-  test.each([
-    ["profiles", `(user_id, name) values ('${newcomer}', '見本')`],
-    ["progress", `(user_id, night) values ('${other}', 2)`],
-  ])("%s に他の人の行は作れない", async (table, values) => {
-    await expect(db.query(`insert into public.${table} ${values}`)).rejects.toThrow(/row-level security/);
+  test("profiles に他の人の行は作れない", async () => {
+    await expect(db.query(`insert into public.profiles (user_id, name) values ('${newcomer}', '見本')`)).rejects.toThrow(
+      /row-level security/,
+    );
   });
 
-  test.each([
-    ["profiles", `user_id = '${newcomer}'`],
-    ["progress", `user_id = '${other}', night = 3`],
-  ])("%s の自分の行を他の人のものにできない", async (table, set) => {
-    await expect(db.query(`update public.${table} set ${set}`)).rejects.toThrow(/row-level security/);
+  test("profiles の自分の行を他の人のものにできない", async () => {
+    await expect(db.query(`update public.profiles set user_id = '${newcomer}'`)).rejects.toThrow(/row-level security/);
   });
 
   test.each(["nights", "night_answers", "stories"])("夜と物語のテーブル %s は読めない", async (table) => {
@@ -101,6 +100,15 @@ describe("ログインしていない人", () => {
   test.each(["profiles", "progress", "nights", "night_answers", "stories"])("%s は読めない", async (table) => {
     await expect(db.query(`select * from public.${table}`)).rejects.toThrow(/permission denied/);
   });
+});
+
+test("サーバー (service_role) は progress を書ける", async () => {
+  await as("service_role");
+  const saved = await db.query(`
+    insert into public.progress (user_id, night, cleared_at) values ('${me}', 1, now()), ('${me}', 2, now())
+    on conflict (user_id, night) do update set cleared_at = excluded.cleared_at
+  `);
+  expect(saved.affectedRows).toBe(2);
 });
 
 test("サーバー (service_role) は夜と物語を読める", async () => {

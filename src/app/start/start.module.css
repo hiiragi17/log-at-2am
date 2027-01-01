@@ -117,7 +117,18 @@
   list-style: none;
 }
 
-.links a {
+.links small {
+  display: block;
+  color: #ffb547;
+}
+
+.links p {
+  margin: 0;
+  color: #9eaaca;
+  border-style: dashed;
+}
+
+.links :is(a, p) {
   display: block;
   padding: 12px 14px;
   border: 1px solid #56678f;

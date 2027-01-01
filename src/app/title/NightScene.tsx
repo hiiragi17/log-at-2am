@@ -35,14 +35,7 @@ export function NightScene() {
     const node = canvas.current;
     const g = node?.getContext("2d");
     if (!node || !g) return;
-    const paint = () => draw(g, t, getComputedStyle(node).fontFamily);
-    paint();
-    // 1枚だけの時も、字が届いたら描き直す
-    let stale = false;
-    document.fonts?.ready.then(() => !stale && paint());
-    return () => {
-      stale = true;
-    };
+    draw(g, t);
   }, [t]);
 
   return (

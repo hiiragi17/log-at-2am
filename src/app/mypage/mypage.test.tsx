@@ -1,8 +1,7 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MyPage } from "./MyPage";
 
-vi.mock("../auth/actions", () => ({ signOut: vi.fn() }));
 // jsdom は canvas を描けない
 beforeEach(() => void vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null));
 afterEach(() => {
@@ -20,22 +19,24 @@ const night = (no: number, change = {}) => ({
 });
 const href = (name: string | RegExp) => screen.getByRole("link", { name }).getAttribute("href");
 
-test("当直、ふりかえり、姿の直し、ログアウトができる", () => {
-  render(<MyPage nights={[night(1), night(2, { open: false })]} email="player@example.com" />);
+test("当直とふりかえりをタブで切り替え、設定は歯車から開く", () => {
+  render(<MyPage nights={[night(1), night(2, { open: false })]} />);
   expect(href(/第1夜.*当直へ/)).toBe("/night");
   // まだ開いていない夜は、題名もリンクも出さない
   expect(screen.queryByRole("link", { name: /第2夜/ })).toBeNull();
   expect(screen.queryByText(/見本の題名2/)).toBeNull();
   expect(screen.getByText(/前の夜を直すと開きます/)).toBeTruthy();
+  expect(href("設定")).toBe("/settings");
+  expect(screen.queryByRole("link", { name: /プロローグ/ })).toBeNull();
+
+  fireEvent.click(screen.getByRole("tab", { name: "ふりかえる" }));
   expect(href(/プロローグ/)).toBe("/prologue");
   expect(href("先輩との研修")).toBe("/training");
-  expect(href("名前と見た目を変える")).toBe("/start?edit=1");
-  expect(screen.getByRole("button", { name: "ログアウト" })).toBeTruthy();
+  expect(screen.queryByRole("link", { name: /第1夜/ })).toBeNull();
 });
 
-test("クリアした夜は、そう出る。ログインが未設定なら、ログアウトは出ない", () => {
-  render(<MyPage nights={[night(1, { cleared: true }), night(2)]} email={null} />);
+test("クリアした夜は、そう出る", () => {
+  render(<MyPage nights={[night(1, { cleared: true }), night(2)]} />);
   expect(screen.getByRole("link", { name: /第1夜.*復旧ずみ/ })).toBeTruthy();
   expect(href(/第2夜/)).toBe("/night?n=2");
-  expect(screen.queryByRole("button", { name: "ログアウト" })).toBeNull();
 });

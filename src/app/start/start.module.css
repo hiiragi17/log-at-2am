@@ -109,35 +109,6 @@
   font-weight: 700;
 }
 
-.links {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.links small {
-  display: block;
-  color: #ffb547;
-}
-
-.links p {
-  margin: 0;
-  color: #9eaaca;
-  border-style: dashed;
-}
-
-.links :is(a, p) {
-  display: block;
-  padding: 12px 14px;
-  border: 1px solid #56678f;
-  border-radius: 8px;
-  background: #1c2540;
-  color: #e9edf8;
-  text-decoration: none;
-}
-
 .fields {
   min-width: 0;
   margin: 0;
@@ -171,26 +142,6 @@
   color: #9eaaca;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chips a {
-  display: block;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid #56678f;
-  border-radius: 99px;
-  color: #e9edf8;
-  font-size: 14px;
-  text-decoration: none;
-}
-
 .account {
   display: flex;
   flex-wrap: wrap;
@@ -210,4 +161,86 @@
   background: transparent;
   color: #9eaaca;
   font-size: 13px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top .gear {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  text-decoration: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 20px 0 8px;
+  border-bottom: 1px solid #304066;
+}
+
+.tabs button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #9eaaca;
+}
+
+.tabs button[aria-selected="true"] {
+  border-bottom-color: #ffb547;
+  color: #ffb547;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li + li {
+  border-top: 1px solid #304066;
+}
+
+.rows :is(a, p) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin: 0;
+  padding: 8px 4px;
+  color: #e9edf8;
+  text-decoration: none;
+}
+
+.rows p {
+  color: #9eaaca;
+}
+
+.rows small {
+  flex: none;
+  color: #ffb547;
+  font-size: 12px;
+}
+
+.rows a::after {
+  content: "›";
+  color: #9eaaca;
+}
+
+.rows a span {
+  flex: 1;
+}
+
+.rows p small {
+  color: #9eaaca;
 }

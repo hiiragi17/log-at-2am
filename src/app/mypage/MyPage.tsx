@@ -1,22 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
-import { defaultProfile, displayName, getProfile, saveProfile, subscribeProfile } from "@/lib/profile";
-import { signOut } from "../auth/actions";
+import { useState, useSyncExternalStore } from "react";
+import { defaultProfile, displayName, getProfile, subscribeProfile } from "@/lib/profile";
 import { Portrait } from "../start/Portrait";
 import styles from "../start/start.module.css";
 
 export type NightCard = { night: number; no: string; title: string; open: boolean; cleared: boolean };
 
-/** email が null なのは、ログインが未設定の環境 */
-export function MyPage({ nights, email }: { nights: NightCard[]; email: string | null }) {
+const TABS = [
+  ["duty", "当直"],
+  ["past", "ふりかえる"],
+] as const;
+
+export function MyPage({ nights }: { nights: NightCard[] }) {
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>("duty");
 
   return (
     <>
-      <p>
+      <p className={styles.top}>
         <Link href="/">← トップへ</Link>
+        <Link href="/settings" className={styles.gear} aria-label="設定">
+          ⚙
+        </Link>
       </p>
       <h1>マイページ</h1>
       {/* 絵は低く切り出して、夜の一覧がすぐ見えるようにする */}
@@ -28,44 +35,51 @@ export function MyPage({ nights, email }: { nights: NightCard[]; email: string |
         </p>
       </div>
 
-      <h2>当直</h2>
-      <ul className={styles.links}>
-        {nights.map((n) => (
-          <li key={n.night}>
-            {n.open ? (
-              <Link href={n.night === 1 ? "/night" : `/night?n=${n.night}`}>
-                {n.no}「{n.title}」<small>{n.cleared ? "復旧ずみ" : "当直へ"}</small>
-              </Link>
-            ) : (
-              // まだ開いていない夜は、題名を出さない
-              <p>
-                {n.no}「？？？」<small>前の夜を直すと開きます</small>
-              </p>
-            )}
-          </li>
+      <div className={styles.tabs} role="tablist">
+        {TABS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls="panel" onClick={() => setTab(id)}>
+            {label}
+          </button>
         ))}
-      </ul>
+      </div>
 
-      <h2>ふりかえる・設定</h2>
-      <ul className={styles.chips}>
-        <li>
-          <Link href="/prologue">プロローグ「はじめての当直」</Link>
-        </li>
-        <li>
-          <Link href="/training">先輩との研修</Link>
-        </li>
-        <li>
-          <Link href="/start?edit=1">名前と見た目を変える</Link>
-        </li>
-      </ul>
-
-      {email !== null && (
-        // 次にこの端末を使う人に、姿が残らないようにする
-        <form className={styles.account} action={signOut} onSubmit={() => saveProfile(defaultProfile)}>
-          <p className={styles.note}>{email} でログイン中</p>
-          <button type="submit">ログアウト</button>
-        </form>
-      )}
+      <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        <ul className={styles.rows}>
+          {tab === "duty" ? (
+            nights.map((n) => (
+              <li key={n.night}>
+                {n.open ? (
+                  <Link href={n.night === 1 ? "/night" : `/night?n=${n.night}`}>
+                    <span>
+                      {n.no}「{n.title}」
+                    </span>
+                    <small>{n.cleared ? "復旧ずみ" : "当直へ"}</small>
+                  </Link>
+                ) : (
+                  // まだ開いていない夜は、題名を出さない
+                  <p>
+                    <span>{n.no}「？？？」</span>
+                    <small>前の夜を直すと開きます</small>
+                  </p>
+                )}
+              </li>
+            ))
+          ) : (
+            <>
+              <li>
+                <Link href="/prologue">
+                  <span>プロローグ「はじめての当直」</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/training">
+                  <span>先輩との研修</span>
+                </Link>
+              </li>
+            </>
+          )}
+        </ul>
+      </div>
     </>
   );
 }

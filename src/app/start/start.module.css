@@ -163,18 +163,29 @@
   font-size: 13px;
 }
 
+/* 左に戻る、中に見出し、右に歯車 */
 .top {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
   align-items: center;
+  margin-bottom: 12px;
 }
 
-.top .gear {
+.top h1 {
+  margin: 0;
+  text-align: center;
+}
+
+.start .icon {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  font-size: 24px;
+  border: 1px solid #56678f;
+  border-radius: 10px;
+  color: #e9edf8;
+  font-size: 22px;
+  line-height: 1;
   text-decoration: none;
 }
 

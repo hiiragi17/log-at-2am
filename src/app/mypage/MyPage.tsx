@@ -19,13 +19,15 @@ export function MyPage({ nights }: { nights: NightCard[] }) {
 
   return (
     <>
-      <p className={styles.top}>
-        <Link href="/">← トップへ</Link>
-        <Link href="/settings" className={styles.gear} aria-label="設定">
+      <header className={styles.top}>
+        <Link href="/" className={styles.icon} aria-label="トップへ">
+          ‹
+        </Link>
+        <h1>マイページ</h1>
+        <Link href="/settings" className={styles.icon} aria-label="設定">
           ⚙
         </Link>
-      </p>
-      <h1>マイページ</h1>
+      </header>
       {/* 絵は低く切り出して、夜の一覧がすぐ見えるようにする */}
       <div className={styles.card}>
         <Portrait profile={profile} />

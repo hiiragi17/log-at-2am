@@ -9,10 +9,12 @@ import styles from "../start/start.module.css";
 export function Settings({ email }: { email: string | null }) {
   return (
     <>
-      <p>
-        <Link href="/mypage">← マイページへ</Link>
-      </p>
-      <h1>設定</h1>
+      <header className={styles.top}>
+        <Link href="/mypage" className={styles.icon} aria-label="マイページへ">
+          ‹
+        </Link>
+        <h1>設定</h1>
+      </header>
       <ul className={styles.rows}>
         <li>
           <Link href="/start?edit=1">

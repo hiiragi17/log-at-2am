@@ -28,7 +28,7 @@ export function Settings({ email }: { email: string | null }) {
         <>
           <h2>アカウント</h2>
           <div className={styles.account}>
-            <small>Google でログインしています</small>
+            <small>Google アカウント</small>
             <p>{email}</p>
           </div>
           {/* 次にこの端末を使う人に、姿が残らないようにする */}

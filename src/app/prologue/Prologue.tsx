@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { defaultProfile, getProfile, cutName, subscribeProfile } from "@/lib/profile";
 import type { Story } from "@/story/schema";
 import { CAST, myLook } from "./cast";
@@ -11,15 +11,27 @@ import { Stage } from "./Stage";
 import { sceneAt, type Actor } from "./stage";
 import type { Look } from "../start/draw";
 
-export function Prologue({ story }: { story: Story }) {
+type Props = {
+  story: Story;
+  /** 最後の行の下に出すボタン */
+  done: ReactNode;
+  /** 途中で飛ばすためのボタン */
+  skip: ReactNode;
+};
+
+/** 会話を1行ずつ見せる。プロローグと、夜の前後の会話で使う */
+export function StoryPlayer({ story, done, skip }: Props) {
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
   const [index, setIndex] = useState(0);
   const line = story.lines[index]!;
   const last = index === story.lines.length - 1;
 
   const myName = cutName(profile.name.trim());
-  // 名前を決めていない人は「新人さん」と呼ぶ。記号を含む名前でも、そのまま出す
-  const text = line.text.replaceAll("{name}", () => myName || "新人");
+  // 名前を決めていない人は「新人さん」「君」と呼ぶか、呼びかけを省く。記号を含む名前でも、そのまま出す
+  const text = line.text
+    .replaceAll("{name}", () => myName || "新人")
+    .replaceAll("{you}", () => myName || "君")
+    .replaceAll("{call}", () => (myName ? `${myName}、` : ""));
 
   const speaker = () => {
     if (!("mood" in line)) return null;
@@ -84,21 +96,29 @@ export function Prologue({ story }: { story: Story }) {
             </button>
           )}
           {last ? (
-            <Link href="/training" className={styles.go}>
-              先輩と練習する
-            </Link>
+            done
           ) : (
             <button type="button" className={styles.next} onClick={() => setIndex(index + 1)}>
               つづき
             </button>
           )}
         </div>
-        {!last && (
-          <p className={styles.skip}>
-            <Link href="/training">会話を飛ばす</Link>
-          </p>
-        )}
+        {!last && <p className={styles.skip}>{skip}</p>}
       </div>
     </>
+  );
+}
+
+export function Prologue({ story }: { story: Story }) {
+  return (
+    <StoryPlayer
+      story={story}
+      done={
+        <Link href="/training" className={styles.go}>
+          先輩と練習する
+        </Link>
+      }
+      skip={<Link href="/training">会話を飛ばす</Link>}
+    />
   );
 }

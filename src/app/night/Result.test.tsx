@@ -5,7 +5,7 @@ import { Result } from "./Result";
 
 afterEach(cleanup);
 
-const clear = { par: 10, story: "見本の話", takeaway: "見本の持ち帰り", review: [] };
+const clear = { par: 10, story: "見本の話", takeaway: "見本の持ち帰り", review: [], talk: [], line: "見本の一行" };
 
 test("記録できなければ知らせて、送り直せる", () => {
   const retry = vi.fn();

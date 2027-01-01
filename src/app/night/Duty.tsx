@@ -7,6 +7,7 @@ import { askHint, submitAnswer } from "./actions";
 import { Diagnose, noPicks, type Picks } from "./Diagnose";
 import { advance, called, clock, isDone, isVisible, mergeItems, miss, start, toggleItem, weak } from "./dutyState";
 import { ItemBody } from "./ItemBody";
+import { NightTalk } from "./NightTalk";
 import type { Verdict } from "./judge";
 import styles from "./night.module.css";
 import { Result } from "./Result";
@@ -16,6 +17,10 @@ type Clear = Extract<Verdict, { kind: "cleared" }>["clear"];
 
 export function Duty({ no, night, version }: { no: number; night: NightPublic; version: string }) {
   const [state, setState] = useState(start);
+  /** 夜の前の会話を見終わったか。遊び直す時は、もう出さない */
+  const [briefed, setBriefed] = useState(false);
+  /** クリアした後の会話を見終わったか */
+  const [debriefed, setDebriefed] = useState(false);
   const [view, setView] = useState<"look" | "memo" | "diagnose" | "fixed">("look");
   const [picks, setPicks] = useState<Picks>(noPicks);
   const [firstStep, setFirstStep] = useState(0);
@@ -45,6 +50,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
     setHint("");
     setSecond(null);
     setClear(null);
+    setDebriefed(false);
     setUnsaved(null);
     setFailed(false);
   };
@@ -123,6 +129,14 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
       setState(called);
       window.scrollTo?.(0, 0);
     });
+
+  if (!briefed) {
+    return <NightTalk title={`${night.no}　通知の前`} lines={night.talk} doneLabel="現場へ向かう" onDone={() => setBriefed(true)} />;
+  }
+
+  if (clear && !debriefed) {
+    return <NightTalk title={`${night.no}　夜明け`} lines={clear.talk} doneLabel="結果を見る" onDone={() => setDebriefed(true)} />;
+  }
 
   if (clear) {
     const save = unsaved && { stale, failed, sending, retry: resave };

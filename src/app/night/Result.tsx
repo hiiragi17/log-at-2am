@@ -49,6 +49,8 @@ export function Result({ clear, state, unsaved, onAgain }: Props) {
       <p className={styles.text}>{clear.story}</p>
       <h2>持ち帰り</h2>
       <p className={styles.text}>{clear.takeaway}</p>
+      <h2>引き継ぎノートに増えた一行</h2>
+      <p className={styles.text}>{clear.line}</p>
       <h2>手がかりの振り返り</h2>
       <ul className={styles.memo}>
         {clear.review.map((r, i) => (

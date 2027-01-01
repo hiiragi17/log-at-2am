@@ -12,8 +12,7 @@ test("見本の夜は読める", () => {
   expect(parse(data()).night.items).toHaveLength(3);
 });
 
-// study (予習) は、なくてもよい
-test.each(Object.keys(publicData).filter((k) => k !== "study"))("公開側に %s がないとエラー", (key) => {
+test.each(Object.keys(publicData))("公開側に %s がないとエラー", (key) => {
   const d = data();
   delete (d.night as Record<string, unknown>)[key];
   expect(() => parse(d)).toThrow(key);
@@ -29,16 +28,6 @@ test.each(["answers", "hints", "why"])("公開側に %s を書くとエラー", 
   const d = data();
   Object.assign(d.night, { [key]: (secretData as Record<string, unknown>)[key] });
   expect(() => parse(d)).toThrow(key);
-});
-
-test("予習はなくてもよいが、解けない予習はエラー", () => {
-  const without = data();
-  delete (without.night as Record<string, unknown>).study;
-  expect(() => parse(without)).not.toThrow();
-
-  const d = data();
-  Object.assign((d.night as { study: object[] }).study[0]!, { max: 1 });
-  expect(() => parse(d)).toThrow("解けない");
 });
 
 test("ない調べ先を指すとエラー", () => {

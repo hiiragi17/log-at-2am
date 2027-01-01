@@ -18,12 +18,7 @@ afterEach(() => {
 });
 
 /** 夜を開いて、前の会話を飛ばす */
-const skipTalk = () => {
-  fireEvent.click(screen.getByRole("button", { name: /^(会話を飛ばす|現場へ向かう)$/ }));
-  // 夜の前の会話の後は、予習も飛ばす
-  const study = screen.queryByRole("button", { name: "予習を飛ばす" });
-  if (study) fireEvent.click(study);
-};
+const skipTalk = () => fireEvent.click(screen.getByRole("button", { name: /^(会話を飛ばす|現場へ向かう)$/ }));
 const open = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const time = () => screen.getByLabelText("ゲーム内の時刻").textContent;
 
@@ -183,11 +178,5 @@ test("夜を開くと、まず前の会話が出て、その後に調べ先が�
   expect(screen.queryByLabelText("ゲーム内の時刻")).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: "現場へ向かう" }));
-  // 予習は時間に数えず、後から開き直せる
-  expect(screen.getByRole("heading", { name: /見本の予習/ })).toBeTruthy();
-  open(/^予習を飛ばす/);
-  expect(time()).toBe("02:00");
-  open(/^予習を開く/);
-  open(/^予習を飛ばす/);
   expect(time()).toBe("02:00");
 });

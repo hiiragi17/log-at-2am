@@ -9,7 +9,6 @@ import { advance, called, clock, isDone, isVisible, mergeItems, miss, start, tog
 import { ItemBody } from "./ItemBody";
 import { NightScene } from "./NightScene";
 import { NightTalk } from "./NightTalk";
-import { Study } from "./Study";
 import type { Verdict } from "./judge";
 import styles from "./night.module.css";
 import { Result, UnsavedAlert } from "./Result";
@@ -36,15 +35,11 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
   /** クリアを記録できなかった時の、送り直す答え。サーバーで判定し直して記録する */
   const [unsaved, setUnsaved] = useState<Parameters<typeof submitAnswer>[2] | null>(null);
 
-  /** 遊んでいる予習。閉じている時は null */
-  const [study, setStudy] = useState<NightPublic["study"] | null>(null);
-
   const { minutes, seen, open, found, memos, lost } = state;
   const stage = second ? 2 : 1;
   const items = second ? mergeItems(night.items, second.items) : night.items;
   const banner = second?.banner ?? night.banner;
   const now = { ...night, causes: second?.causes ?? night.causes, fixes: second?.fixes ?? night.fixes };
-  const games = [...(night.study ?? []), ...(second?.study ?? [])];
   const added = found.map((id) => items.find((i) => i.id === id)?.name).join("、");
 
   const reset = () => {
@@ -137,22 +132,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
     });
 
   if (!briefed) {
-    return <NightTalk title={`${night.no}　通知の前`} lines={night.talk} doneLabel="現場へ向かう" onDone={() => {
-      setBriefed(true);
-      setStudy(night.study ?? null);
-    }} />;
-  }
-
-  if (study) {
-    return (
-      <Study
-        games={study}
-        onDone={() => {
-          setStudy(null);
-          window.scrollTo?.(0, 0);
-        }}
-      />
-    );
+    return <NightTalk title={`${night.no}　通知の前`} lines={night.talk} doneLabel="現場へ向かう" onDone={() => setBriefed(true)} />;
   }
 
   if (clear) {
@@ -222,11 +202,6 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
             {second.change.message}
           </div>
           <p>症状が変わったのは、一歩進んだ印です。「更新」が付いた場所は中身が変わっています。</p>
-          {second.study && (
-            <button type="button" onClick={() => setStudy(second.study)}>
-              先輩ともう少し予習する
-            </button>
-          )}{" "}
           <button type="button" onClick={() => setView("look")}>
             調査を続ける
           </button>
@@ -241,13 +216,6 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
           {hint && (
             <p role="status" className={styles.hint}>
               先輩「{hint}」
-            </p>
-          )}
-          {games.length > 0 && (
-            <p>
-              <button type="button" className={styles.ghost} onClick={() => setStudy(games)}>
-                予習を開く (時間はかからない)
-              </button>
             </p>
           )}
           <details>

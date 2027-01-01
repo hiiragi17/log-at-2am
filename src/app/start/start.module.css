@@ -143,24 +143,31 @@
 }
 
 .account {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 24px;
+  padding: 12px 14px;
+  border: 1px solid #304066;
+  border-radius: 10px;
+  background: #1c2540;
+}
+
+.account small {
+  color: #9eaaca;
+  font-size: 12px;
 }
 
 .account p {
-  margin: 0;
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
 }
 
-.account button {
-  padding: 6px 14px;
-  border: 1px solid #56678f;
+.start .logout {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  border: 1px solid #304066;
+  border-radius: 10px;
   background: transparent;
-  color: #9eaaca;
-  font-size: 13px;
+  color: #ff9e8a;
+  font-weight: 400;
 }
 
 /* 左に戻る、中に見出し、右に歯車 */

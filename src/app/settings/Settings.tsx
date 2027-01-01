@@ -15,6 +15,7 @@ export function Settings({ email }: { email: string | null }) {
         </Link>
         <h1>設定</h1>
       </header>
+      <h2>当直の姿</h2>
       <ul className={styles.rows}>
         <li>
           <Link href="/start?edit=1">
@@ -24,11 +25,19 @@ export function Settings({ email }: { email: string | null }) {
       </ul>
 
       {email !== null && (
-        // 次にこの端末を使う人に、姿が残らないようにする
-        <form className={styles.account} action={signOut} onSubmit={() => saveProfile(defaultProfile)}>
-          <p className={styles.note}>{email} でログイン中</p>
-          <button type="submit">ログアウト</button>
-        </form>
+        <>
+          <h2>アカウント</h2>
+          <div className={styles.account}>
+            <small>Google でログインしています</small>
+            <p>{email}</p>
+          </div>
+          {/* 次にこの端末を使う人に、姿が残らないようにする */}
+          <form action={signOut} onSubmit={() => saveProfile(defaultProfile)}>
+            <button type="submit" className={styles.logout}>
+              ログアウト
+            </button>
+          </form>
+        </>
       )}
     </>
   );

@@ -57,6 +57,66 @@ const talkLine = z.strictObject({
   mood: z.enum(["normal", "happy", "surprise", "panic", "sleepy", "sad"]).optional(),
 });
 
+/*
+ * 予習のミニゲーム。仕組みを練習するためのもので、本番とは違う数字やログで書く。
+ * 練習の答えはブラウザで確かめる (本番の正解は入れない)。
+ */
+const count = z.number().int().positive();
+
+/** 店員 (同時に働く数) が窓口を取り合う。待ちが長い人はエラーになる */
+const windowGame = z
+  .strictObject({
+    type: z.literal("window"),
+    title: text,
+    say: text,
+    staff: count.max(12),
+    /** 窓口を1回使う秒数 */
+    use: count,
+    /** この秒数を超えて待つとエラー */
+    wait: count,
+    max: count.max(12),
+    learned: text,
+  })
+  .refine((g) => (Math.ceil(g.staff / g.max) - 1) * g.use <= g.wait, { message: "窓口を最大にしても解けない" })
+  .refine((g) => (g.staff - 1) * g.use > g.wait, { message: "窓口1つで解けてしまう" });
+
+/** ログから、原因を言っている行を選ぶ */
+const linesGame = z.strictObject({
+  type: z.literal("lines"),
+  title: text,
+  say: text,
+  rounds: z
+    .array(
+      z
+        .strictObject({ lines: z.array(text).min(2), answer: z.number().int().nonnegative(), why: text, miss: text })
+        .refine((r) => r.answer < r.lines.length, { message: "answer が lines の外を指している" }),
+    )
+    .min(1),
+  learned: text,
+});
+
+/** 数を掛け合わせて、上限に収める */
+const multiplyGame = z
+  .strictObject({
+    type: z.literal("multiply"),
+    title: text,
+    say: text,
+    /** min と max が同じものは、変えられない */
+    factors: z
+      .array(
+        z
+          .strictObject({ label: text, min: count, max: count, start: count })
+          .refine((f) => f.min <= f.start && f.start <= f.max, { message: "start が min と max の外" }),
+      )
+      .min(2),
+    limit: count,
+    learned: text,
+  })
+  .refine((g) => g.factors.reduce((n, f) => n * f.min, 1) <= g.limit, { message: "どう選んでも上限を超える" })
+  .refine((g) => g.factors.reduce((n, f) => n * f.start, 1) > g.limit, { message: "最初から上限に収まっている" });
+
+const study = z.array(z.discriminatedUnion("type", [windowGame, linesGame, multiplyGame])).min(1);
+
 export const nightPublicSchema = z.strictObject({
   id,
   no: text,
@@ -71,6 +131,8 @@ export const nightPublicSchema = z.strictObject({
   items: z.array(item).min(1),
   causes: z.array(choice).min(2),
   fixes: z.array(choice).min(2),
+  /** 夜の前に遊べる予習。なくてもよい */
+  study: study.optional(),
 });
 
 const answer = z.strictObject({ cause: id, fix: id, evidence: z.array(id).min(1) });
@@ -90,6 +152,8 @@ export const nightSecretSchema = z.strictObject({
     /** 直した後に選択肢が変わる夜だけ書く。書くと、1つ目の選択肢とまるごと入れ替わる */
     causes: z.array(choice).min(2).optional(),
     fixes: z.array(choice).min(2).optional(),
+    /** 状況が変わった後に開く予習。先に見せないように、こちら側に置く */
+    study: study.optional(),
   }),
   why: z.strictObject({ cause: why, fix: why, evidence: why }),
   hints: z.strictObject({ 1: z.array(hint).min(1), 2: z.array(hint).min(1) }),
@@ -106,5 +170,6 @@ export const nightSecretSchema = z.strictObject({
   }),
 });
 
+export type Game = z.infer<typeof study>[number];
 export type NightPublic = z.infer<typeof nightPublicSchema>;
 export type NightSecret = z.infer<typeof nightSecretSchema>;

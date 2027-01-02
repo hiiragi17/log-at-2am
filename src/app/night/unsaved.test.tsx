@@ -21,6 +21,7 @@ const click = (name: RegExp) => fireEvent.click(screen.getByRole("button", { nam
 test("記録できなかった時は、夜明けの会話中から知らせる", async () => {
   render(<Duty no={1} night={night} version="v" />);
   click(/^(会話を飛ばす|現場へ向かう)$/);
+  click(/^予習を飛ばす/);
   click(/見本の手がかり1/);
   click(/^原因を特定する/);
   for (const choice of [/見本の原因A/, /見本の直し方A/]) {

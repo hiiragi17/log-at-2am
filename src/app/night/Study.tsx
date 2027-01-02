@@ -1,0 +1,204 @@
+"use client";
+
+import { useState } from "react";
+import type { Game } from "@/nights/schema";
+import night from "./night.module.css";
+import styles from "./study.module.css";
+
+type Of<T extends Game["type"]> = Extract<Game, { type: T }>;
+type Play<T extends Game["type"]> = { game: Of<T>; onClear: () => void };
+
+/** 窓口の数を決めて、店を開けてみる */
+function WindowGame({ game, onClear }: Play<"window">) {
+  const [windows, setWindows] = useState(1);
+  const [opened, setOpened] = useState(false);
+  const waits = Array.from({ length: game.staff }, (_, i) => Math.floor(i / windows) * game.use);
+  const errors = waits.filter((w) => w > game.wait).length;
+  // 正解したら、表示が食い違わないように操作を止める
+  const solved = opened && errors === 0;
+  const change = (n: number) => {
+    setWindows(n);
+    setOpened(false);
+  };
+
+  return (
+    <>
+      <p>
+        店員{game.staff}人が同時に働きます。窓口を1回使うのに{game.use}秒。{game.wait}秒を超えて待つとエラーです。
+      </p>
+      <div className={styles.stepper}>
+        <span>窓口の数</span>
+        <button type="button" aria-label="窓口を減らす" disabled={solved || windows <= 1} onClick={() => change(windows - 1)}>
+          −
+        </button>
+        <b>{windows}</b>
+        <button type="button" aria-label="窓口を増やす" disabled={solved || windows >= game.max} onClick={() => change(windows + 1)}>
+          ＋
+        </button>
+      </div>
+      <ul className={styles.staff}>
+        {waits.map((w, i) => (
+          <li key={i} className={opened ? (w > game.wait ? styles.bad : styles.good) : undefined}>
+            店員{i + 1}
+            <small>{!opened ? "待機" : w > game.wait ? "エラー" : w === 0 ? "すぐ使えた" : `${w}秒待ち`}</small>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        disabled={solved}
+        onClick={() => {
+          setOpened(true);
+          if (errors === 0) onClear();
+        }}
+      >
+        店を開ける
+      </button>
+      {opened && errors > 0 && <p role="status">{errors}人がエラーになりました。窓口の数を変えてみましょう。</p>}
+    </>
+  );
+}
+
+/** 原因を言っている行をタップする */
+function LinesGame({ game, onClear }: Play<"lines">) {
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const round = game.rounds[index]!;
+  const right = picked === round.answer;
+  const last = index === game.rounds.length - 1;
+
+  return (
+    <>
+      <p>
+        原因を言っている行をタップしてください。({index + 1} / {game.rounds.length})
+      </p>
+      <div className={styles.log}>
+        {round.lines.map((line, i) => (
+          <button
+            key={`${index}-${i}`}
+            type="button"
+            className={picked === i ? (right ? styles.good : styles.bad) : undefined}
+            disabled={right}
+            onClick={() => {
+              setPicked(i);
+              if (i === round.answer && last) onClear();
+            }}
+          >
+            {line}
+          </button>
+        ))}
+      </div>
+      {picked !== null && <p role="status">{right ? round.why : round.miss}</p>}
+      {right && !last && (
+        <button
+          type="button"
+          onClick={() => {
+            setIndex(index + 1);
+            setPicked(null);
+          }}
+        >
+          次のログ
+        </button>
+      )}
+    </>
+  );
+}
+
+/** 掛け算の合計を、上限に収める */
+function MultiplyGame({ game, onClear }: Play<"multiply">) {
+  const [values, setValues] = useState(game.factors.map((f) => f.start));
+  const [checked, setChecked] = useState(false);
+  const total = values.reduce((n, v) => n * v, 1);
+  const solved = checked && total <= game.limit;
+  const change = (i: number, v: number) => {
+    setValues(values.map((old, j) => (j === i ? v : old)));
+    setChecked(false);
+  };
+
+  return (
+    <>
+      <p>合計を上限の{game.limit}以下にしてください。</p>
+      {game.factors.map((f, i) => (
+        <div key={f.label} className={styles.stepper}>
+          <span>{f.label}</span>
+          {f.min < f.max && (
+            <button type="button" aria-label={`${f.label}を減らす`} disabled={solved || values[i]! <= f.min} onClick={() => change(i, values[i]! - 1)}>
+              −
+            </button>
+          )}
+          <b>{values[i]}</b>
+          {f.min < f.max && (
+            <button type="button" aria-label={`${f.label}を増やす`} disabled={solved || values[i]! >= f.max} onClick={() => change(i, values[i]! + 1)}>
+              ＋
+            </button>
+          )}
+        </div>
+      ))}
+      <p className={styles.formula}>
+        {values.join(" × ")} = {checked ? total : "？"}
+      </p>
+      <button
+        type="button"
+        disabled={solved}
+        onClick={() => {
+          setChecked(true);
+          if (total <= game.limit) onClear();
+        }}
+      >
+        確かめる
+      </button>
+      {checked && total > game.limit && <p role="status">上限の{game.limit}を超えています。</p>}
+    </>
+  );
+}
+
+function Play({ game, onClear }: { game: Game; onClear: () => void }) {
+  if (game.type === "window") return <WindowGame game={game} onClear={onClear} />;
+  if (game.type === "lines") return <LinesGame game={game} onClear={onClear} />;
+  return <MultiplyGame game={game} onClear={onClear} />;
+}
+
+/** 先輩との予習。時間は進まず、いつでも飛ばせる */
+export function Study({ games, onDone }: { games: Game[]; onDone: () => void }) {
+  const [index, setIndex] = useState(0);
+  const [cleared, setCleared] = useState(false);
+  const game = games[index]!;
+  const last = index === games.length - 1;
+
+  return (
+    <main className={night.night}>
+      <h1>
+        <small>
+          予習 {index + 1} / {games.length}
+        </small>{" "}
+        {game.title}
+      </h1>
+      <p className={styles.say}>先輩「{game.say}」</p>
+      <Play key={index} game={game} onClear={() => setCleared(true)} />
+      {cleared && (
+        <div role="status" className={styles.learned}>
+          <strong>できた！</strong>
+          <p>{game.learned}</p>
+          <button
+            type="button"
+            onClick={() => {
+              if (last) return onDone();
+              setIndex(index + 1);
+              setCleared(false);
+              window.scrollTo?.(0, 0);
+            }}
+          >
+            {last ? "予習を終える" : "次の予習へ"}
+          </button>
+        </div>
+      )}
+      {!(cleared && last) && (
+        <p className={styles.skip}>
+          <button type="button" onClick={onDone}>
+            予習を飛ばす
+          </button>
+        </p>
+      )}
+    </main>
+  );
+}

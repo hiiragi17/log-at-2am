@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Game } from "@/nights/schema";
 import night from "./night.module.css";
+import { QueuePicture } from "./QueuePicture";
 import styles from "./study.module.css";
 
 type Of<T extends Game["type"]> = Extract<Game, { type: T }>;
@@ -36,14 +37,7 @@ function WindowGame({ game, onClear }: Play<"window">) {
           ＋
         </button>
       </div>
-      <ul className={styles.staff}>
-        {waits.map((w, i) => (
-          <li key={i} className={opened ? (w > game.wait ? styles.bad : styles.good) : undefined}>
-            店員{i + 1}
-            <small>{!opened ? "待機" : w > game.wait ? "エラー" : w === 0 ? "すぐ使えた" : `${w}秒待ち`}</small>
-          </li>
-        ))}
-      </ul>
+      <QueuePicture staff={game.staff} windows={windows} max={game.max} use={game.use} wait={game.wait} opened={opened} />
       <button
         type="button"
         disabled={solved}

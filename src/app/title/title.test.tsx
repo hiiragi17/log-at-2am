@@ -86,7 +86,7 @@ test("表示している間の設定の切り替えにも合わせる", () => {
 });
 
 test("ログインが要らない時は、はじめからは名前の画面へ、つづきからはマイページへ", () => {
-  render(<TitleMenu login={false} />);
+  render(<TitleMenu login={false} saved />);
   expect(screen.getByRole("link", { name: "はじめから" }).getAttribute("href")).toBe("/start");
   expect(screen.getByRole("link", { name: "つづきから" }).getAttribute("href")).toBe("/mypage");
 });

@@ -16,8 +16,10 @@ export function QueuePicture(queue: Queue) {
   const waits = Array.from({ length: staff }, (_, i) => Math.floor(i / windows) * use);
   const errors = waits.filter((w) => w > wait).length;
   const free = waits.filter((w) => w === 0).length;
+  // 絵の中の秒数は読み上げられないので、段ごとの秒数と人数も言葉にする
+  const rows = [...new Set(waits)].map((w) => `${w}秒待ち${waits.filter((v) => v === w).length}人`).join("、");
   const label = opened
-    ? `すぐ使えた店員${free}人、待った店員${staff - free - errors}人、エラーの店員${errors}人`
+    ? `すぐ使えた店員${free}人、待った店員${staff - free - errors}人、エラーの店員${errors}人。内訳は${rows}`
     : `窓口${windows}つに、店員${staff}人が並んでいます`;
 
   return (

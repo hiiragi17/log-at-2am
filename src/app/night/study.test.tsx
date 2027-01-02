@@ -29,7 +29,7 @@ test("3つの予習を順に解くと終わる", () => {
 
   press("店を開ける");
   expect(screen.getByText(/2人がエラー/)).toBeTruthy();
-  expect(screen.getByRole("img", { name: "すぐ使えた店員1人、待った店員0人、エラーの店員2人" })).toBeTruthy();
+  expect(screen.getByRole("img", { name: "すぐ使えた店員1人、待った店員0人、エラーの店員2人。内訳は0秒待ち1人、4秒待ち1人、8秒待ち1人" })).toBeTruthy();
   expect(done()).toBeNull();
   press("窓口を増やす");
   press("窓口を増やす");

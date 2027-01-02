@@ -79,10 +79,12 @@
   box-shadow: inset 0 0 0 2px #56678f;
 }
 
-/* 選んでいる1つだけを、色と ▶ で示す。何も触っていなければ、いちばん上 */
+/* 選んでいる1つだけを、色と ▶ で示す。何も触っていなければ、いちばん上。
+   キーボードで選んでいる時は、マウスを乗せた方ではなく、選んでいる方に付ける */
 .menu:not(:has(.item:is(:hover, :focus-visible, :active))) > :first-child:is(.item),
 .menu:not(:has(.item:is(:hover, :focus-visible, :active))) > :first-child > .item,
-.menu .item:is(:hover, :focus-visible, :active) {
+.menu .item:focus-visible,
+.menu:not(:has(.item:focus-visible)) .item:is(:hover, :active) {
   background: #ffb547;
   color: #231600;
   box-shadow: 0 0 0 3px #fff3d6;
@@ -90,7 +92,8 @@
 
 .menu:not(:has(.item:is(:hover, :focus-visible, :active))) > :first-child:is(.item)::before,
 .menu:not(:has(.item:is(:hover, :focus-visible, :active))) > :first-child > .item::before,
-.menu .item:is(:hover, :focus-visible, :active)::before {
+.menu .item:focus-visible::before,
+.menu:not(:has(.item:focus-visible)) .item:is(:hover, :active)::before {
   content: "▶" / "";
   position: absolute;
   left: 14px;

@@ -46,6 +46,7 @@ function WindowGame({ game, onClear }: Play<"window">) {
         onClick={() => {
           setOpened(true);
           if (errors === 0) onClear();
+          else sfx("miss");
         }}
       >
         店を開ける
@@ -84,7 +85,10 @@ function LinesGame({ game, onClear }: Play<"lines">) {
             disabled={right}
             onClick={() => {
               setPicked(i);
-              if (i === round.answer && last) onClear();
+              // 最後の問題の正解は、onClear が鳴らす
+              if (i !== round.answer) sfx("miss");
+              else if (last) onClear();
+              else sfx("right");
             }}
           >
             {line}
@@ -147,6 +151,7 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
         onClick={() => {
           setChecked(true);
           if (total <= game.limit) onClear();
+          else sfx("miss");
         }}
       >
         確かめる

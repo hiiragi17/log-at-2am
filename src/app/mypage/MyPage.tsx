@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { defaultProfile, displayName, getProfile, subscribeProfile } from "@/lib/profile";
+import { clock } from "../night/dutyState";
+import { pausedAt, progressKey } from "../night/progress";
 import { Portrait } from "../start/Portrait";
 import styles from "../start/start.module.css";
 
@@ -13,7 +15,20 @@ const TABS = [
   ["past", "ふりかえる"],
 ] as const;
 
-export function MyPage({ nights }: { nights: NightCard[] }) {
+// 別のタブで進めたり、やり直したりした時も、時刻を合わせる
+const subscribeStorage = (onChange: () => void) => {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+};
+
+/** 途中経過は端末にしかないので、ブラウザで読む */
+function Status({ owner, night, cleared }: { owner: string; night: number; cleared: boolean }) {
+  const minutes = useSyncExternalStore(subscribeStorage, () => pausedAt(progressKey(owner, night)), () => null);
+  if (minutes !== null) return <small>つづきから ({clock(minutes)})</small>;
+  return <small>{cleared ? "復旧ずみ" : "当直へ"}</small>;
+}
+
+export function MyPage({ nights, owner = "local" }: { nights: NightCard[]; owner?: string }) {
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("duty");
 
@@ -68,34 +83,38 @@ export function MyPage({ nights }: { nights: NightCard[] }) {
       <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         <ul className={styles.rows}>
           {tab === "duty" ? (
-            nights.map((n) => (
-              <li key={n.night}>
-                {n.open ? (
-                  <Link href={n.night === 1 ? "/night" : `/night?n=${n.night}`}>
-                    <span>
-                      {n.no}「{n.title}」
-                    </span>
-                    <small>{n.cleared ? "復旧ずみ" : "当直へ"}</small>
-                  </Link>
-                ) : (
-                  // まだ開いていない夜は、題名を出さない
-                  <p>
-                    <span>{n.no}「？？？」</span>
-                    <small>前の夜を直すと開きます</small>
-                  </p>
-                )}
-              </li>
-            ))
-          ) : (
             <>
-              <li>
-                <Link href="/prologue">
-                  <span>プロローグ「はじめての当直」</span>
-                </Link>
-              </li>
+              {/* 当直の前の練習。何度でもできる */}
               <li>
                 <Link href="/training">
                   <span>先輩との研修</span>
+                  <small>練習</small>
+                </Link>
+              </li>
+              {nights.map((n) => (
+                <li key={n.night}>
+                  {n.open ? (
+                    <Link href={n.night === 1 ? "/night" : `/night?n=${n.night}`}>
+                      <span>
+                        {n.no}「{n.title}」
+                      </span>
+                      <Status owner={owner} night={n.night} cleared={n.cleared} />
+                    </Link>
+                  ) : (
+                    // まだ開いていない夜は、題名を出さない
+                    <p>
+                      <span>{n.no}「？？？」</span>
+                      <small>前の夜を直すと開きます</small>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </>
+          ) : (
+            <>
+              <li>
+                <Link href="/prologue?from=mypage">
+                  <span>プロローグ「はじめての当直」</span>
                 </Link>
               </li>
               {nights

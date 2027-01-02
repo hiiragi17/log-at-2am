@@ -89,3 +89,10 @@ test("名前に置き換え用の記号が入っていても、そのまま出�
   next();
   expect(screen.getByText("{call}さん、これは見本のせりふです。")).toBeTruthy();
 });
+
+test("ふりかえるから読んだ時は、研修へ進まずマイページへ帰る", async () => {
+  const story = await loadPrologue();
+  render(<Prologue story={{ ...story, lines: story.lines.slice(0, 1) }} review />);
+  expect(screen.getByRole("link", { name: "マイページへ" }).getAttribute("href")).toBe("/mypage");
+  expect(screen.queryByRole("link", { name: "先輩と練習する" })).toBeNull();
+});

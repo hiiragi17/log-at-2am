@@ -9,12 +9,17 @@ import { clock } from "./dutyState";
 import NightPage from "./page";
 
 // 中身は作り物の見本の夜。手元に鍵があっても、DB は読まない
+// revalidatePath は、本物のリクエストの中でしか呼べない
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
   vi.stubEnv("SUPABASE_SECRET_KEY", "");
 });
 afterEach(() => {
+  // 片付けの途中でも保存が走るので、消すのは片付けた後
   cleanup();
+  localStorage.clear();
   vi.unstubAllEnvs();
 });
 

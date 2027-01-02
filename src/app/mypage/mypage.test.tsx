@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MyPage } from "./MyPage";
 
@@ -22,6 +22,7 @@ const href = (name: string | RegExp) => screen.getByRole("link", { name }).getAt
 test("当直とふりかえりをタブで切り替え、設定は歯車から開く", () => {
   render(<MyPage nights={[night(1), night(2, { open: false })]} />);
   expect(href(/第1夜.*当直へ/)).toBe("/night");
+  expect(href(/先輩との研修/)).toBe("/training");
   // まだ開いていない夜は、題名もリンクも出さない
   expect(screen.queryByRole("link", { name: /第2夜/ })).toBeNull();
   expect(screen.queryByText(/見本の題名2/)).toBeNull();
@@ -30,8 +31,9 @@ test("当直とふりかえりをタブで切り替え、設定は歯車から�
   expect(screen.queryByRole("link", { name: /プロローグ/ })).toBeNull();
 
   fireEvent.click(screen.getByRole("tab", { name: "ふりかえる" }));
-  expect(href(/プロローグ/)).toBe("/prologue");
-  expect(href("先輩との研修")).toBe("/training");
+  expect(href(/プロローグ/)).toBe("/prologue?from=mypage");
+  // ふりかえるは物語だけ。研修は当直の方にある
+  expect(screen.queryByRole("link", { name: /研修/ })).toBeNull();
   expect(screen.queryByRole("link", { name: /第1夜/ })).toBeNull();
 });
 
@@ -60,4 +62,15 @@ test("タブは左右キーで移れて、Tab キーで止まるのは選んで�
     expect(document.activeElement).toBe(tab(to));
     expect([tab(from).tabIndex, tab(to).tabIndex]).toEqual([-1, 0]);
   }
+});
+
+test("別のタブで進めたら、つづきの時刻も合わせる", () => {
+  render(<MyPage nights={[night(1)]} />);
+  expect(screen.getByRole("link", { name: /第1夜.*当直へ/ })).toBeTruthy();
+  localStorage.setItem("night:local:1", JSON.stringify({ format: 1, progress: { briefed: true, state: { minutes: 30 } } }));
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage", { key: "night:local:1" }));
+  });
+  expect(screen.getByRole("link", { name: /第1夜.*つづきから \(02:30\)/ })).toBeTruthy();
+  localStorage.clear();
 });

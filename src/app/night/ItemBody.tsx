@@ -37,6 +37,13 @@ function LineChart({ values, max, labels, title, unit = "" }: Chart) {
 
 const ERROR_LINE = /error|errno|fatal/i;
 
+/** 複数行か時刻つきで、ほとんどが英数字の文章は、ログや設定ファイル。端末の出力と同じ枠と字で出す */
+function isLog(text: string) {
+  if (!text.includes("\n") && !text.startsWith("[")) return false;
+  const japanese = text.match(/[\u3040-\u30ff\u4e00-\u9fff]/g)?.length ?? 0;
+  return japanese < text.length * 0.25;
+}
+
 /** markErrors は研修用。当直では、手がかりが目立たないように色を付けない */
 export function ItemBody({ body, markErrors = false }: { body: Item["body"]; markErrors?: boolean }) {
   return (
@@ -51,7 +58,17 @@ export function ItemBody({ body, markErrors = false }: { body: Item["body"]; mar
 function BodyBlock({ body, markErrors }: { body: Block; markErrors: boolean }) {
   switch (body.type) {
     case "text":
-      return <p className={styles.text}>{body.text}</p>;
+      if (!isLog(body.text)) return <p className={styles.text}>{body.text}</p>;
+      return (
+        <pre className={styles.log}>
+          {body.text.split("\n").map((line, i) => (
+            <Fragment key={i}>
+              {i > 0 && "\n"}
+              {markErrors && ERROR_LINE.test(line) ? <span className={styles.error}>{line}</span> : line}
+            </Fragment>
+          ))}
+        </pre>
+      );
     case "chat":
       return (
         <div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { NightPublic } from "@/nights/schema";
 import type { Memo } from "./dutyState";
 import styles from "./night.module.css";
+import { Terms } from "./Terms";
 
 export type Picks = { cause: string; fix: string; evidence: string };
 export const noPicks: Picks = { cause: "", fix: "", evidence: "" };
@@ -23,11 +24,16 @@ type Props = {
   sending: boolean;
   onSubmit: () => void;
   onClose: () => void;
+  terms?: NightPublic["terms"];
 };
 
-export function Diagnose({ night, memos, picks, onPick, firstStep, feedback, sending, onSubmit, onClose }: Props) {
+export function Diagnose({ night, terms, memos, picks, onPick, firstStep, feedback, sending, onSubmit, onClose }: Props) {
   const [step, setStep] = useState(firstStep);
   const [key, title] = QUESTIONS[step]!;
+  const move = (next: number) => {
+    setStep(next);
+    window.scrollTo?.(0, 0);
+  };
   const choices = {
     cause: night.causes,
     fix: night.fixes,
@@ -56,13 +62,16 @@ export function Diagnose({ night, memos, picks, onPick, firstStep, feedback, sen
           </label>
         ))}
       </fieldset>
+      {/* いま並んでいる選択肢の言葉だけ。次の問いの分は、先に出さない */}
+      <Terms key={step} terms={terms} text={[feedback?.title, feedback?.why, ...choices.map((c) => c.label)].join("\n")} />
+      {choices.length > 0 && !picks[key] && <p className={styles.empty}>1つ選ぶと、次へ進めます。</p>}
       <div className={styles.actions}>
         {step > 0 && (
-          <button type="button" className={styles.ghost} onClick={() => setStep(step - 1)}>
+          <button type="button" className={styles.ghost} onClick={() => move(step - 1)}>
             戻る
           </button>
         )}
-        <button type="button" disabled={!picks[key] || sending} onClick={step === 2 ? onSubmit : () => setStep(step + 1)}>
+        <button type="button" disabled={!picks[key] || sending} onClick={step === 2 ? onSubmit : () => move(step + 1)}>
           {step === 2 ? "反映する" : "次へ"}
         </button>
       </div>

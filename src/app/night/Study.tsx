@@ -2,17 +2,21 @@
 
 import { useState } from "react";
 import { sfx } from "@/lib/sound";
-import type { Game } from "@/nights/schema";
+import type { Game, NightPublic } from "@/nights/schema";
 import night from "./night.module.css";
 import { QueuePicture } from "./QueuePicture";
 import styles from "./study.module.css";
+import { Terms } from "./Terms";
 import { LinesPicture, MultiplyPicture } from "./StudyPictures";
 
 type Of<T extends Game["type"]> = Extract<Game, { type: T }>;
-type Play<T extends Game["type"]> = { game: Of<T>; onClear: () => void };
+type Play<T extends Game["type"]> = { game: Of<T>; onClear: () => void; terms?: NightPublic["terms"] };
+
+/** 言葉の説明は、画面に出した文章の分だけ。まだ出していない問いや解説は入れない */
+const words = (...shown: string[]) => shown.join("\n");
 
 /** 窓口の数を決めて、店を開けてみる */
-function WindowGame({ game, onClear }: Play<"window">) {
+function WindowGame({ game, onClear, terms }: Play<"window">) {
   const [windows, setWindows] = useState(1);
   const [opened, setOpened] = useState(false);
   const waits = Array.from({ length: game.staff }, (_, i) => Math.floor(i / windows) * game.use);
@@ -24,11 +28,13 @@ function WindowGame({ game, onClear }: Play<"window">) {
     setOpened(false);
   };
 
+  const rule = `店員${game.staff}人が同時に働きます。窓口を1回使うのに${game.use}秒。${game.wait}秒を超えて待つとエラーです。`;
+  const result = opened && errors > 0 ? `${errors}人がエラーになりました。窓口の数を変えてみましょう。` : "";
+
   return (
     <>
-      <p>
-        店員{game.staff}人が同時に働きます。窓口を1回使うのに{game.use}秒。{game.wait}秒を超えて待つとエラーです。
-      </p>
+      <p>{rule}</p>
+      <Terms terms={terms} text={words(game.title, game.say, rule, "窓口の数", "店を開ける", result)} />
       <div className={styles.stepper}>
         <span>窓口の数</span>
         <button type="button" aria-label="窓口を減らす" disabled={solved || windows <= 1} onClick={() => change(windows - 1)}>
@@ -51,13 +57,13 @@ function WindowGame({ game, onClear }: Play<"window">) {
       >
         店を開ける
       </button>
-      {opened && errors > 0 && <p role="status">{errors}人がエラーになりました。窓口の数を変えてみましょう。</p>}
+      {result && <p role="status">{result}</p>}
     </>
   );
 }
 
 /** 原因を言っている行をタップする */
-function LinesGame({ game, onClear }: Play<"lines">) {
+function LinesGame({ game, onClear, terms }: Play<"lines">) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const round = game.rounds[index]!;
@@ -69,6 +75,7 @@ function LinesGame({ game, onClear }: Play<"lines">) {
       <p>
         原因を言っている行をタップしてください。({index + 1} / {game.rounds.length})
       </p>
+      <Terms terms={terms} text={words(game.title, game.say, "原因を言っている行をタップしてください。", ...round.lines, picked === null ? "" : right ? round.why : round.miss)} />
       <LinesPicture
         lengths={round.lines.map((line) => line.length)}
         picked={picked}
@@ -112,7 +119,7 @@ function LinesGame({ game, onClear }: Play<"lines">) {
 }
 
 /** 掛け算の合計を、上限に収める */
-function MultiplyGame({ game, onClear }: Play<"multiply">) {
+function MultiplyGame({ game, onClear, terms }: Play<"multiply">) {
   const [values, setValues] = useState(game.factors.map((f) => f.start));
   const [checked, setChecked] = useState(false);
   const total = values.reduce((n, v) => n * v, 1);
@@ -122,9 +129,13 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
     setChecked(false);
   };
 
+  const rule = `合計を上限の${game.limit}以下にしてください。`;
+  const result = checked && total > game.limit ? `上限の${game.limit}を超えています。` : "";
+
   return (
     <>
-      <p>合計を上限の{game.limit}以下にしてください。</p>
+      <p>{rule}</p>
+      <Terms terms={terms} text={words(game.title, game.say, rule, ...game.factors.map((f) => f.label), result)} />
       {game.factors.map((f, i) => (
         <div key={f.label} className={styles.stepper}>
           <span>{f.label}</span>
@@ -156,19 +167,21 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
       >
         確かめる
       </button>
-      {checked && total > game.limit && <p role="status">上限の{game.limit}を超えています。</p>}
+      {result && <p role="status">{result}</p>}
     </>
   );
 }
 
-function Play({ game, onClear }: { game: Game; onClear: () => void }) {
-  if (game.type === "window") return <WindowGame game={game} onClear={onClear} />;
-  if (game.type === "lines") return <LinesGame game={game} onClear={onClear} />;
-  return <MultiplyGame game={game} onClear={onClear} />;
+function Play({ game, onClear, terms }: { game: Game; onClear: () => void; terms?: NightPublic["terms"] }) {
+  if (game.type === "window") return <WindowGame game={game} onClear={onClear} terms={terms} />;
+  if (game.type === "lines") return <LinesGame game={game} onClear={onClear} terms={terms} />;
+  return <MultiplyGame game={game} onClear={onClear} terms={terms} />;
 }
 
 /** 先輩との予習。時間は進まず、いつでも飛ばせる */
-export function Study({ games, onDone }: { games: Game[]; onDone: () => void }) {
+type Props = { games: Game[]; onDone: () => void; terms?: NightPublic["terms"] };
+
+export function Study({ games, onDone, terms }: Props) {
   const [index, setIndex] = useState(0);
   const [cleared, setCleared] = useState(false);
   const game = games[index]!;
@@ -186,6 +199,7 @@ export function Study({ games, onDone }: { games: Game[]; onDone: () => void }) 
       <Play
         key={index}
         game={game}
+        terms={terms}
         onClear={() => {
           sfx("right");
           setCleared(true);
@@ -195,6 +209,7 @@ export function Study({ games, onDone }: { games: Game[]; onDone: () => void }) 
         <div role="status" className={styles.learned}>
           <strong>できた！</strong>
           <p>{game.learned}</p>
+          <Terms terms={terms} text={game.learned} />
           <button
             type="button"
             onClick={() => {

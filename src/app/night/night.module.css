@@ -69,6 +69,7 @@
 }
 
 .item {
+  scroll-margin: 70px 0 90px;
   margin-bottom: 8px;
   overflow: hidden;
   border: 2px solid #304066;
@@ -120,11 +121,12 @@
   background: #0b1122;
 }
 
+/* 端末の出力は表の形が多いので、折り返さずに横へ動かす */
 .body pre {
   margin: 0;
-  white-space: pre-wrap;
-  word-break: break-all;
-  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre;
+  font-size: 11px;
 }
 
 .body svg {
@@ -141,6 +143,7 @@
 
 .blocks {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -159,6 +162,8 @@
 }
 
 .command {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   color: #6fd8b6;
 }
 
@@ -326,4 +331,84 @@
     1px 1px 0 #000,
     -1px 1px 0 #000;
   white-space: nowrap;
+}
+
+.terms {
+  margin: 12px 0;
+}
+
+.terms summary {
+  min-height: 36px;
+  color: #9eaaca;
+  cursor: pointer;
+}
+
+.terms summary b,
+.terms i {
+  color: #6fd8b6;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.terms div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.terms div button {
+  width: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid #56678f;
+  border-radius: 18px;
+  background: none;
+  color: #e9edf8;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.terms div button[aria-expanded="true"] {
+  border-color: #ffb547;
+  color: #ffb547;
+}
+
+.terms p {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #1c2540;
+  font-size: 14px;
+}
+
+.guide {
+  padding: 10px 12px;
+  border: 1px dashed #56678f;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.body pre.log {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review summary {
+  min-height: 44px;
+  margin-top: 20px;
+  font-size: 15px;
+  font-weight: bold;
+  color: #9eaaca;
+  cursor: pointer;
+}
+
+.summary {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid #ffb547;
+  background: #1b2542;
+  font-size: 13px;
 }

@@ -64,6 +64,7 @@
 
 .log button:disabled {
   opacity: 1;
+  filter: none;
 }
 
 .log button.good {

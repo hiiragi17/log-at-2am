@@ -126,16 +126,18 @@ export function StoryPlayer({ story, done, skip }: Props) {
   );
 }
 
-export function Prologue({ story }: { story: Story }) {
+/** review は、マイページのふりかえるから読み返している時。研修へは進まない */
+export function Prologue({ story, review = false }: { story: Story; review?: boolean }) {
+  const next = review ? "/mypage" : "/training";
   return (
     <StoryPlayer
       story={story}
       done={
-        <Link href="/training" className={styles.go}>
-          先輩と練習する
+        <Link href={next} className={styles.go}>
+          {review ? "マイページへ" : "先輩と練習する"}
         </Link>
       }
-      skip={<Link href="/training">会話を飛ばす</Link>}
+      skip={<Link href={next}>{review ? "読むのをやめる" : "会話を飛ばす"}</Link>}
     />
   );
 }

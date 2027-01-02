@@ -26,6 +26,8 @@ export type DutyState = {
   lost: number;
   wrong: number;
   hints: number;
+  /** 裏づけが足りなかった回数。前に保存した途中経過には無い */
+  weak?: number;
 };
 
 export const start: DutyState = {
@@ -90,7 +92,7 @@ export function advance(state: DutyState, changed: Item[]): DutyState {
 /** 原因か直し方を外した。お客さんが離れるのは、この時だけ。 */
 export const miss = (s: DutyState): DutyState => ({ ...s, minutes: s.minutes + 5, wrong: s.wrong + 1, lost: s.lost + 60 });
 /** 根拠が弱い */
-export const weak = (s: DutyState): DutyState => ({ ...s, minutes: s.minutes + 3 });
+export const weak = (s: DutyState): DutyState => ({ ...s, minutes: s.minutes + 3, weak: (s.weak ?? 0) + 1 });
 /** 先輩に電話 */
 export const called = (s: DutyState): DutyState => ({ ...s, minutes: s.minutes + 3, hints: s.hints + 1 });
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { voice } from "@/lib/sound";
 import { defaultProfile, getProfile, cutName, subscribeProfile } from "@/lib/profile";
 import type { Story } from "@/story/schema";
 import { CAST, myLook } from "./cast";
@@ -35,6 +36,12 @@ export function StoryPlayer({ story, done, skip }: Props) {
     "{call}": myName ? `${myName}、` : "",
   };
   const text = line.text.replace(/\{(?:name|you|call)\}/g, (key) => names[key]!);
+
+  // 話し手が変わるたびに、声を鳴らす
+  const talker = line.who === "paper" ? "paper" : "mood" in line ? line.who : null;
+  useEffect(() => {
+    if (talker) voice(talker);
+  }, [index, talker]);
 
   const speaker = () => {
     if (!("mood" in line)) return null;

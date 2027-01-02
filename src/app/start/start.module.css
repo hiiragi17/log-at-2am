@@ -262,3 +262,29 @@
 .rows p small {
   color: #9eaaca;
 }
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.volume span {
+  flex: 1;
+}
+
+.volume button {
+  min-width: 64px;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.volume button[aria-pressed="true"] {
+  border-color: #ffb547;
+}

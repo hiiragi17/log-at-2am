@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { sfx } from "@/lib/sound";
 import type { Game } from "@/nights/schema";
 import night from "./night.module.css";
 import { QueuePicture } from "./QueuePicture";
@@ -168,7 +169,14 @@ export function Study({ games, onDone }: { games: Game[]; onDone: () => void }) 
         {game.title}
       </h1>
       <p className={styles.say}>先輩「{game.say}」</p>
-      <Play key={index} game={game} onClear={() => setCleared(true)} />
+      <Play
+        key={index}
+        game={game}
+        onClear={() => {
+          sfx("right");
+          setCleared(true);
+        }}
+      />
       {cleared && (
         <div role="status" className={styles.learned}>
           <strong>できた！</strong>

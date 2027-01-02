@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Settings } from "./Settings";
 
@@ -14,4 +14,13 @@ test("姿の直しとログアウトができる", () => {
 test("ログインが未設定なら、ログアウトは出ない", () => {
   render(<Settings email={null} />);
   expect(screen.queryByRole("button", { name: "ログアウト" })).toBeNull();
+});
+
+test("音楽と効果音の大きさを、別々に選べる", () => {
+  render(<Settings email={null} />);
+  const music = within(screen.getByRole("group", { name: "音楽" }));
+  fireEvent.click(music.getByRole("button", { name: "小" }));
+  expect(music.getByRole("button", { name: "小" }).getAttribute("aria-pressed")).toBe("true");
+  const effects = within(screen.getByRole("group", { name: "効果音" }));
+  expect(effects.getByRole("button", { name: "ふつう" }).getAttribute("aria-pressed")).toBe("true");
 });

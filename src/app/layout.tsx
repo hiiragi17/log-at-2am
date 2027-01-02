@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DotGothic16 } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Sound } from "@/lib/Sound";
 import "./globals.css";
 
 // ビルドの時に取り込むので、遊ぶ人の端末は Google に接続しない
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body>
         {children}
         <footer>
+          <Sound />
           <Link href="/privacy">プライバシーポリシー</Link>
         </footer>
       </body>

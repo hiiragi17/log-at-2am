@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { music, sfx } from "@/lib/sound";
 import type { NightPublic } from "@/nights/schema";
 import { askHint, submitAnswer } from "./actions";
 import { Diagnose, noPicks, type Picks } from "./Diagnose";
@@ -47,6 +48,15 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
   const games = [...(night.study ?? []), ...(second?.study ?? [])];
   const added = found.map((id) => items.find((i) => i.id === id)?.name).join("、");
 
+  // 調査中は緊迫した曲、夜の前と予習は静かな曲、直した後は夜明けの曲
+  const track = clear ? "dawn" : briefed && !study ? "tense" : "night";
+  useEffect(() => music(track), [track]);
+
+  // 手がかりを書き留めた時の音。調べ先が増えた時は、違う音にする
+  useEffect(() => {
+    if (memos.length > 0) sfx(found.length > 0 ? "found" : "get");
+  }, [memos.length, found.length]);
+
   const reset = () => {
     setState(start);
     setView("look");
@@ -84,6 +94,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
       if (verdict.kind === "stale") {
         setStale(true);
       } else if (verdict.kind === "miss") {
+        sfx("wrong");
         setState(miss);
         setFirstStep(verdict.step === "cause" ? 0 : 1);
         setFeedback({
@@ -92,6 +103,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
         });
         setView("diagnose");
       } else if (verdict.kind === "weak") {
+        sfx("weak");
         setState(weak);
         setFirstStep(2);
         setFeedback({ title: "裏づけがもう1つ必要です (+3分)", why: verdict.why });
@@ -101,6 +113,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
         setFirstStep(0);
         setFeedback(null);
         setHint("");
+        sfx(verdict.kind === "fixed" ? "alarm" : "clear");
         if (verdict.kind === "fixed") {
           setSecond(verdict.stage2);
           setState((s) => advance(s, verdict.stage2.items));
@@ -132,6 +145,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
       // 同じヒントをもう一度聞いても、時間は進まない
       if (text === hint) return;
       setHint(text);
+      sfx("ring");
       setState(called);
       window.scrollTo?.(0, 0);
     });
@@ -205,7 +219,10 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
           night={now}
           memos={memos}
           picks={picks}
-          onPick={setPicks}
+          onPick={(next) => {
+            sfx("pick");
+            setPicks(next);
+          }}
           firstStep={firstStep}
           feedback={feedback}
           sending={sending}

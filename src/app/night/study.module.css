@@ -27,25 +27,20 @@
   text-align: center;
 }
 
-.staff {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  padding: 0;
-  list-style: none;
-}
-
-.staff li {
-  padding: 6px 2px;
-  border: 2px solid #304066;
-  border-radius: 6px;
-  font-size: 13px;
-  text-align: center;
-}
-
-.staff small {
+.queue {
   display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  border-radius: 8px;
+  image-rendering: pixelated;
+}
+
+.legend {
+  margin: 6px 0 10px;
   color: #9eaaca;
+  font-size: 12px;
+  text-align: center;
 }
 
 .log {
@@ -67,12 +62,10 @@
   opacity: 1;
 }
 
-.staff li.good,
 .log button.good {
   border-color: #6fd8b6;
 }
 
-.staff li.bad,
 .log button.bad {
   border-color: #ff7a72;
 }

@@ -6,6 +6,7 @@ import { defaultProfile, getProfile, subscribeProfile } from "@/lib/profile";
 import type { PublicTraining } from "@/story/training";
 import { ItemBody } from "../night/ItemBody";
 import night from "../night/night.module.css";
+import { Terms, textsOf } from "../night/Terms";
 import { CAST, myLook } from "../prologue/cast";
 import { Portrait } from "../prologue/Portrait";
 import styles from "../prologue/prologue.module.css";
@@ -72,6 +73,8 @@ export function Training({ training, version }: { training: PublicTraining; vers
           </div>
         )}
       </div>
+
+      <Terms key={`terms-${index}`} terms={training.terms} text={textsOf([step.say, step.show, miss, step.question]).join("\n")} />
 
       <div className={styles.choices}>
         {step.question && (

@@ -103,6 +103,12 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
     setState(opened);
   };
 
+  // 画面を切り替えたら、先頭から読めるようにする
+  const show = (next: Progress["view"]) => {
+    setView(next);
+    window.scrollTo?.(0, 0);
+  };
+
   const reset = () => {
     setState(start);
     setView("look");
@@ -211,7 +217,7 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
     night.map,
     night.groups.map((g) => g.title),
     // 中身は開いている所だけ。更新された所は、調べ直すまで入れない
-    items.filter((i) => isVisible(i, seen)).map((i) => [i.name, i.desc, open === i.id && isDone(state, i.id) ? i.body : null]),
+    items.filter((i) => isVisible(i, seen)).map((i) => [i.name, i.desc, open === i.id && isDone(state, i.id) ? [i.body, i.memo] : null]),
   ]).join("\n");
 
   if (study) {
@@ -286,7 +292,7 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
           feedback={feedback}
           sending={sending}
           onSubmit={submit}
-          onClose={() => setView("look")}
+          onClose={() => show("look")}
         />
       ) : view === "fixed" && second ? (
         <section>
@@ -298,14 +304,16 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
             {second.change.message}
           </div>
           <p>症状が変わったのは、一歩進んだ印です。「更新」が付いた場所は中身が変わっています。</p>
-          {second.study && (
-            <button type="button" onClick={() => setStudy(second.study)}>
-              先輩ともう少し予習する
+          <div className={styles.actions}>
+            {second.study && (
+              <button type="button" className={styles.ghost} onClick={() => setStudy(second.study)}>
+                先輩ともう少し予習する
+              </button>
+            )}
+            <button type="button" onClick={() => show("look")}>
+              調査を続ける
             </button>
-          )}{" "}
-          <button type="button" onClick={() => setView("look")}>
-            調査を続ける
-          </button>
+          </div>
         </section>
       ) : view === "look" ? (
         <>
@@ -359,6 +367,7 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
                     {open === i.id && (
                       <div className={styles.body}>
                         <ItemBody body={i.body} />
+                        <p className={styles.summary}>分かったこと: {i.memo}</p>
                         {added && (
                           <p role="status" className={styles.found}>
                             新しい調べ先が見つかりました: {added}
@@ -410,7 +419,7 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
 
       {(view === "look" || view === "memo") && (
         <footer className={styles.bar}>
-          <button type="button" className={styles.ghost} onClick={() => setView(view === "look" ? "memo" : "look")}>
+          <button type="button" className={styles.ghost} onClick={() => show(view === "look" ? "memo" : "look")}>
             {view === "look" ? `メモ (${memos.length})` : "調べる"}
           </button>
           <button type="button" className={styles.ghost} disabled={sending} onClick={call}>
@@ -419,12 +428,12 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
           {/* ヒントの返事は調査画面に切り替えるので、待つ間は診断に移らせない */}
           <button
             type="button"
-            // 何も調べていないうちは、目立たせない
-            className={memos.length === 0 ? styles.ghost : undefined}
+            // 手がかりが少ないうちは、目立たせない
+            className={memos.length < 3 ? styles.ghost : undefined}
             disabled={sending}
             onClick={() => {
               setFeedback(null);
-              setView("diagnose");
+              show("diagnose");
             }}
           >
             原因を特定する

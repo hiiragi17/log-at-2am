@@ -57,6 +57,9 @@
 
 .say p {
   flex: 1;
+  /* 切れ目の無い長い言葉でも、画面からはみ出さない */
+  min-width: 0;
+  overflow-wrap: anywhere;
   align-self: stretch;
   margin: 0;
   padding: 10px 14px;

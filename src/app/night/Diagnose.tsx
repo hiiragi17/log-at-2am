@@ -30,6 +30,10 @@ type Props = {
 export function Diagnose({ night, terms, memos, picks, onPick, firstStep, feedback, sending, onSubmit, onClose }: Props) {
   const [step, setStep] = useState(firstStep);
   const [key, title] = QUESTIONS[step]!;
+  const move = (next: number) => {
+    setStep(next);
+    window.scrollTo?.(0, 0);
+  };
   const choices = {
     cause: night.causes,
     fix: night.fixes,
@@ -63,11 +67,11 @@ export function Diagnose({ night, terms, memos, picks, onPick, firstStep, feedba
       {choices.length > 0 && !picks[key] && <p className={styles.empty}>1つ選ぶと、次へ進めます。</p>}
       <div className={styles.actions}>
         {step > 0 && (
-          <button type="button" className={styles.ghost} onClick={() => setStep(step - 1)}>
+          <button type="button" className={styles.ghost} onClick={() => move(step - 1)}>
             戻る
           </button>
         )}
-        <button type="button" disabled={!picks[key] || sending} onClick={step === 2 ? onSubmit : () => setStep(step + 1)}>
+        <button type="button" disabled={!picks[key] || sending} onClick={step === 2 ? onSubmit : () => move(step + 1)}>
           {step === 2 ? "反映する" : "次へ"}
         </button>
       </div>

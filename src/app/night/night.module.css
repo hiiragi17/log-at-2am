@@ -121,11 +121,12 @@
   background: #0b1122;
 }
 
+/* 端末の出力は表の形が多いので、折り返さずに横へ動かす */
 .body pre {
   margin: 0;
-  white-space: pre-wrap;
-  word-break: break-all;
-  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre;
+  font-size: 11px;
 }
 
 .body svg {
@@ -142,6 +143,7 @@
 
 .blocks {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -160,6 +162,8 @@
 }
 
 .command {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   color: #6fd8b6;
 }
 
@@ -353,7 +357,7 @@
   margin-top: 4px;
 }
 
-.night .terms button {
+.terms div button {
   width: auto;
   min-height: 36px;
   margin: 0;
@@ -367,7 +371,7 @@
   font-weight: 400;
 }
 
-.night .terms button[aria-expanded="true"] {
+.terms div button[aria-expanded="true"] {
   border-color: #ffb547;
   color: #ffb547;
 }
@@ -388,7 +392,7 @@
 }
 
 .body pre.log {
-  word-break: normal;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
@@ -399,4 +403,12 @@
   font-weight: bold;
   color: #9eaaca;
   cursor: pointer;
+}
+
+.summary {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid #ffb547;
+  background: #1b2542;
+  font-size: 13px;
 }

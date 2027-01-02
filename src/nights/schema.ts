@@ -55,6 +55,8 @@ const talkLine = z.strictObject({
   who: z.string(),
   text,
   mood: z.enum(["normal", "happy", "surprise", "panic", "sleepy", "sad"]).optional(),
+  /** 地の文で、先輩が部屋を出る・戻る。絵の中の並びが変わる */
+  scene: z.enum(["leave", "return"]).optional(),
 });
 
 /*

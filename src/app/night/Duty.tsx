@@ -28,6 +28,8 @@ type Props = {
   next?: number | null;
   /** 途中経過の持ち主。ログインが未設定の環境では local */
   owner?: string;
+  /** この分数までに直せば満点 */
+  par?: number;
 };
 
 const noSubscribe = () => () => {};
@@ -59,7 +61,7 @@ export function Duty({ owner = "local", ...props }: Props) {
 
 type NightProps = Omit<Props, "owner"> & { saveKey: string; onBusy: (value: boolean) => void };
 
-function Night({ no, night, version, next = null, saveKey, onBusy }: NightProps) {
+function Night({ no, night, version, next = null, par, saveKey, onBusy }: NightProps) {
   const [saved] = useState(() => loadProgress(saveKey, version));
   const [state, setState] = useState(saved?.state ?? start);
   /** 夜の前の会話を見終わったか。遊び直す時は、もう出さない */
@@ -255,7 +257,12 @@ function Night({ no, night, version, next = null, saveKey, onBusy }: NightProps)
         />
       );
     }
-    return <Result terms={night.terms} clear={clear} state={state} unsaved={save} next={next} onAgain={reset} />;
+    const again = () => {
+      if (!window.confirm("この夜を最初から遊び直しますか？ 復旧の記録は残ります。")) return;
+      reset();
+      window.scrollTo?.(0, 0);
+    };
+    return <Result terms={night.terms} clear={clear} state={state} unsaved={save} next={next} onAgain={again} />;
   }
 
   return (
@@ -344,7 +351,7 @@ function Night({ no, night, version, next = null, saveKey, onBusy }: NightProps)
             </p>
           )}
           {memos.length === 0 && (
-            <p className={styles.guide}>気になる場所を押して調べます (押すとゲームの時刻が進みます)。原因が分かったら、下の「原因を特定する」へ。</p>
+            <p className={styles.guide}>気になる場所を押して調べます (押すとゲームの時刻が進みます)。原因が分かったら、下の「原因を特定する」へ。{par !== undefined && ` ${par}分以内に直せると満点です。`}</p>
           )}
           <Terms terms={night.terms} text={visibleText} known={known} onSeen={setKnown} />
           <details>

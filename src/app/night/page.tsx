@@ -15,5 +15,5 @@ export default async function NightPage({ searchParams }: { searchParams: Promis
   // 次の夜があるかだけを渡す (題名などは渡さない)
   const hasNext = (await listNights()).some((n) => n.night === no + 1);
   // 画面に渡すのは公開側だけ。secret は渡さない
-  return <Duty key={no} no={no} night={loaded.night} version={loaded.version} next={hasNext ? no + 1 : null} owner={user?.userId} />;
+  return <Duty key={no} no={no} night={loaded.night} version={loaded.version} next={hasNext ? no + 1 : null} owner={user?.userId} par={loaded.secret.clear.par} />;
 }

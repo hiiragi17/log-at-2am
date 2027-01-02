@@ -260,7 +260,8 @@ function Night({ no, night, version, next = null, saveKey, onBusy }: NightProps)
       );
     }
     const again = () => {
-      if (!window.confirm("この夜を最初から遊び直しますか？ 復旧の記録は残ります。")) return;
+      const note = unsaved ? "今回の復旧はまだ記録できていないので、消えてしまいます。" : "復旧の記録は残ります。";
+      if (!window.confirm(`この夜を最初から遊び直しますか？ ${note}`)) return;
       reset();
       window.scrollTo?.(0, 0);
     };

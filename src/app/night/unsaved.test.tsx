@@ -14,7 +14,10 @@ vi.mock("./actions", () => ({
   submitAnswer: vi.fn(async () => ({ kind: "cleared", saved: false, clear: { story, takeaway, review, par, talk, line } })),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 const click = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 

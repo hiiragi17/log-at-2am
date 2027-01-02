@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { sfx } from "@/lib/sound";
-import type { Game } from "@/nights/schema";
+import type { Game, NightPublic } from "@/nights/schema";
 import night from "./night.module.css";
 import { QueuePicture } from "./QueuePicture";
 import styles from "./study.module.css";
+import { Terms } from "./Terms";
 import { LinesPicture, MultiplyPicture } from "./StudyPictures";
 
 type Of<T extends Game["type"]> = Extract<Game, { type: T }>;
@@ -168,7 +169,9 @@ function Play({ game, onClear }: { game: Game; onClear: () => void }) {
 }
 
 /** 先輩との予習。時間は進まず、いつでも飛ばせる */
-export function Study({ games, onDone }: { games: Game[]; onDone: () => void }) {
+type Props = { games: Game[]; onDone: () => void; terms?: NightPublic["terms"] };
+
+export function Study({ games, onDone, terms }: Props) {
   const [index, setIndex] = useState(0);
   const [cleared, setCleared] = useState(false);
   const game = games[index]!;
@@ -183,6 +186,7 @@ export function Study({ games, onDone }: { games: Game[]; onDone: () => void }) 
         {game.title}
       </h1>
       <p className={styles.say}>先輩「{game.say}」</p>
+      <Terms key={`terms-${index}`} terms={terms} text={JSON.stringify(game)} />
       <Play
         key={index}
         game={game}

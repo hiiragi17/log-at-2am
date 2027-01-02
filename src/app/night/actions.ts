@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { writeCleared } from "@/lib/records";
 import { loadNight } from "@/nights/load";
 import { answerInput, hintInput, judge, pickHint, type AnswerInput, type HintInput } from "./judge";
@@ -14,7 +15,10 @@ export async function submitAnswer(no: number, version: string, input: AnswerInp
   if (night?.version !== version) return { kind: "stale" } as const;
   const verdict = judge(night.secret, answer);
   if (verdict.kind !== "cleared") return verdict;
-  return { ...verdict, saved: user ? await writeCleared(user, no) : true };
+  const saved = user ? await writeCleared(user, no) : true;
+  // ブラウザの戻るでマイページを開いても、次の夜が開いて見えるように、覚えている画面を捨てさせる
+  if (saved) revalidatePath("/mypage");
+  return { ...verdict, saved };
 }
 
 /** 夜が変わっていたら null */

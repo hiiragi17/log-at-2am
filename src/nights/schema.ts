@@ -133,6 +133,8 @@ export const nightPublicSchema = z.strictObject({
   fixes: z.array(choice).min(2),
   /** 夜の前に遊べる予習。なくてもよい */
   study: study.optional(),
+  /** 画面に出てくる言葉の、一言の説明。なくてもよい */
+  terms: z.array(z.strictObject({ word: text, note: text })).optional(),
 });
 
 const answer = z.strictObject({ cause: id, fix: id, evidence: z.array(id).min(1) });

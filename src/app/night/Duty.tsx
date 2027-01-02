@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { music, sfx } from "@/lib/sound";
 import type { NightPublic } from "@/nights/schema";
 import { askHint, submitAnswer } from "./actions";
@@ -10,7 +10,9 @@ import { advance, called, clock, isDone, isVisible, mergeItems, miss, start, tog
 import { ItemBody } from "./ItemBody";
 import { NightScene } from "./NightScene";
 import { NightTalk } from "./NightTalk";
+import { clearProgress, loadProgress, progressKey, saveProgress, type Progress } from "./progress";
 import { Study } from "./Study";
+import { Terms } from "./Terms";
 import type { Verdict } from "./judge";
 import styles from "./night.module.css";
 import { Result, UnsavedAlert } from "./Result";
@@ -24,29 +26,40 @@ type Props = {
   version: string;
   /** 次の夜の番号。まだ無ければ null */
   next?: number | null;
+  /** 途中経過の持ち主。ログインが未設定の環境では local */
+  owner?: string;
 };
 
-export function Duty({ no, night, version, next = null }: Props) {
-  const [state, setState] = useState(start);
+const noSubscribe = () => () => {};
+
+/** 途中経過は端末にしかないので、ブラウザで開いてから読む */
+export function Duty({ owner = "local", ...props }: Props) {
+  const ready = useSyncExternalStore(noSubscribe, () => true, () => false);
+  return ready ? <Night {...props} saveKey={progressKey(owner, props.no)} /> : null;
+}
+
+function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"> & { saveKey: string }) {
+  const [saved] = useState(() => loadProgress(saveKey, version));
+  const [state, setState] = useState(saved?.state ?? start);
   /** 夜の前の会話を見終わったか。遊び直す時は、もう出さない */
-  const [briefed, setBriefed] = useState(false);
+  const [briefed, setBriefed] = useState(saved?.briefed ?? false);
   /** クリアした後の会話を見終わったか */
   const [debriefed, setDebriefed] = useState(false);
-  const [view, setView] = useState<"look" | "memo" | "diagnose" | "fixed">("look");
-  const [picks, setPicks] = useState<Picks>(noPicks);
-  const [firstStep, setFirstStep] = useState(0);
-  const [feedback, setFeedback] = useState<{ title: string; why: string } | null>(null);
-  const [hint, setHint] = useState("");
+  const [view, setView] = useState<Progress["view"]>(saved?.view ?? "look");
+  const [picks, setPicks] = useState<Picks>(saved?.picks ?? noPicks);
+  const [firstStep, setFirstStep] = useState(saved?.firstStep ?? 0);
+  const [feedback, setFeedback] = useState(saved?.feedback ?? null);
+  const [hint, setHint] = useState(saved?.hint ?? "");
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [stale, setStale] = useState(false);
-  const [second, setSecond] = useState<Stage2 | null>(null);
+  const [second, setSecond] = useState<Stage2 | null>(saved?.second ?? null);
   const [clear, setClear] = useState<Clear | null>(null);
   /** クリアを記録できなかった時の、送り直す答え。サーバーで判定し直して記録する */
   const [unsaved, setUnsaved] = useState<Parameters<typeof submitAnswer>[2] | null>(null);
 
   /** 遊んでいる予習。閉じている時は null */
-  const [study, setStudy] = useState<NightPublic["study"] | null>(null);
+  const [study, setStudy] = useState<NightPublic["study"] | null>(saved?.study ?? null);
 
   const { minutes, seen, open, found, memos, lost } = state;
   const stage = second ? 2 : 1;
@@ -59,6 +72,12 @@ export function Duty({ no, night, version, next = null }: Props) {
   // 夜の前後の会話は物語の曲、予習は静かな曲、調査中は緊迫した曲、結果は夜明けの曲
   const track = clear ? (debriefed ? "dawn" : "story") : !briefed ? "story" : study ? "night" : "tense";
   useEffect(() => music(track), [track]);
+
+  // クリアを記録できたら消す。記録できていない間は残して、開き直せば答え直せるようにする
+  useEffect(() => {
+    if (!clear) saveProgress(saveKey, version, { state, briefed, study, view, picks, firstStep, feedback, hint, second });
+    else if (!unsaved) clearProgress(saveKey);
+  }, [saveKey, version, state, briefed, study, view, picks, firstStep, feedback, hint, second, clear, unsaved]);
 
   // メモに書き留めた時だけ鳴らす (閉じた時や、調べ済みを開き直した時は鳴らさない)。調べ先が増えた時は、違う音にする
   const look = (id: string) => {
@@ -167,9 +186,17 @@ export function Duty({ no, night, version, next = null }: Props) {
     }} />;
   }
 
+  // 調査画面に出ている文章。この中の言葉だけ、説明を出す (原因の選択肢の言葉は、先に並べるとヒントになるので入れない)
+  const visibleText = JSON.stringify([
+    banner,
+    night.map,
+    items.filter((i) => isVisible(i, seen)).map((i) => [i.name, i.desc, i.memo && seen.includes(i.id) ? [i.memo, i.body] : null]),
+  ]);
+
   if (study) {
     return (
       <Study
+        terms={night.terms}
         games={study}
         onDone={() => {
           setStudy(null);
@@ -277,6 +304,7 @@ export function Duty({ no, night, version, next = null }: Props) {
               </button>
             </p>
           )}
+          <Terms terms={night.terms} text={visibleText} />
           <details>
             <summary>構成</summary>
             <ol className={styles.map}>
@@ -335,6 +363,24 @@ export function Duty({ no, night, version, next = null }: Props) {
             ))}
           </ul>
         </section>
+      )}
+
+      {view === "diagnose" && <Terms terms={night.terms} text={JSON.stringify([now.causes, now.fixes, memos])} />}
+
+      {view === "look" && (state.seen.length > 0 || state.hints > 0) && (
+        <p>
+          <button
+            type="button"
+            className={styles.ghost}
+            onClick={() => {
+              if (!window.confirm("ここまでの調査を消して、この夜を最初からやり直しますか？")) return;
+              reset();
+              window.scrollTo?.(0, 0);
+            }}
+          >
+            この夜を最初からやり直す
+          </button>
+        </p>
       )}
 
       {(view === "look" || view === "memo") && (

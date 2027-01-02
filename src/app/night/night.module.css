@@ -327,3 +327,45 @@
     -1px 1px 0 #000;
   white-space: nowrap;
 }
+
+.terms {
+  margin: 12px 0;
+}
+
+.terms small {
+  color: #9eaaca;
+}
+
+.terms div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.night .terms button {
+  width: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid #56678f;
+  border-radius: 18px;
+  background: none;
+  color: #e9edf8;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.night .terms button[aria-expanded="true"] {
+  border-color: #ffb547;
+  color: #ffb547;
+}
+
+.terms p {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #1c2540;
+  font-size: 14px;
+}

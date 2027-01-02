@@ -85,3 +85,12 @@ test("研修の画面に出ている言葉は、説明を開ける", async () =>
   fireEvent.click(screen.getByRole("button", { name: training.steps[0]!.say }));
   expect(screen.getByText("見本の説明")).toBeTruthy();
 });
+
+test("選択肢の内部の記号は、言葉の照合に入れない", async () => {
+  const training = publicTraining(await loadTraining());
+  const [first, ...rest] = training.steps;
+  const question = { ...first!.question!, choices: [{ id: "hidden-id", label: "見本の選択肢" }] };
+  const terms = [{ word: "hidden-id", note: "見本の説明" }];
+  render(<Training training={{ ...training, steps: [{ ...first!, question }, ...rest], terms }} version="v" />);
+  expect(screen.queryByRole("button", { name: "hidden-id" })).toBeNull();
+});

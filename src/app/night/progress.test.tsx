@@ -156,7 +156,13 @@ test("2段階目の途中経過は、選択肢を省いた形でも使う", () =
   begin();
   const key = progressKey("local", 1);
   const saved = JSON.parse(localStorage.getItem(key)!);
-  saved.progress.second = { banner: { title: "見本", body: "見本" }, items: [] };
-  localStorage.setItem(key, JSON.stringify(saved));
-  expect(loadProgress(key, "v")).not.toBeNull();
+  const { banner, change, items } = parseNight(samplePublic, sampleSecret).secret.stage2;
+  const load = (second: unknown) => {
+    saved.progress.second = second;
+    localStorage.setItem(key, JSON.stringify(saved));
+    return loadProgress(key, "v");
+  };
+  expect(load({ banner, change, items })).not.toBeNull();
+  expect(load({ banner, items })).toBeNull();
+  expect(load({ banner, change, items: [{}] })).toBeNull();
 });

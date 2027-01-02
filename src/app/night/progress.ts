@@ -38,9 +38,21 @@ const isClear = (v: unknown) =>
   Number.isFinite(v.par) &&
   listOf(v.review, (r) => hasTexts(r, ["name", "why"]) && listOf((r as { items: unknown }).items, isText));
 
+const isItem = (v: unknown) =>
+  hasTexts(v, ["id", "group", "name", "desc", "memo"]) &&
+  isObject(v) &&
+  listOf(v.by, isText) &&
+  Number.isFinite(v.cost) &&
+  (Array.isArray(v.body) ? listOf(v.body, isObject) : isObject(v.body));
+
 // causes と fixes は、1段階目と同じなら省かれる
 const isSecond = (v: unknown) =>
-  isObject(v) && listOf(v.items, isObject) && [v.causes, v.fixes].every((list) => list === undefined || listOf(list, isObject));
+  isObject(v) &&
+  hasTexts(v.banner, ["title", "text"]) &&
+  hasTexts(v.change, ["did", "symptom", "message"]) &&
+  listOf(v.items, isItem) &&
+  [v.causes, v.fixes].every((list) => list === undefined || listOf(list, (c) => hasTexts(c, ["id", "label"]))) &&
+  (v.study === undefined || listOf(v.study, isObject));
 
 /** 夜の中身が変わっていたら、問題と食い違うので使わない */
 export function loadProgress(key: string, version: string): Progress | null {

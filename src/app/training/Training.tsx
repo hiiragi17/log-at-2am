@@ -74,7 +74,7 @@ export function Training({ training, version }: { training: PublicTraining; vers
         )}
       </div>
 
-      <Terms key={`terms-${index}`} terms={training.terms} text={textsOf([step.say, step.show, miss, step.question]).join("\n")} />
+      <Terms key={`terms-${index}`} terms={training.terms} text={textsOf([step.say, step.show, miss, step.question?.text, step.question?.choices.map((c) => c.label)]).join("\n")} />
 
       <div className={styles.choices}>
         {step.question && (

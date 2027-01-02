@@ -59,3 +59,24 @@ test("記録できていない間は、別のタブの保存で開き直さな�
   });
   expect(screen.getByRole("button", { name: "もう一度記録する" })).toBeTruthy();
 });
+
+test("記録できていない時の遊び直しは、消えることを伝える", async () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  render(<Duty no={1} night={night} version="v" />);
+  click(/^(会話を飛ばす|現場へ向かう)$/);
+  click(/^予習を飛ばす/);
+  click(/見本の手がかり1/);
+  click(/^原因を特定する/);
+  for (const choice of [/見本の原因A/, /見本の直し方A/]) {
+    fireEvent.click(screen.getByRole("radio", { name: choice }));
+    click(/^次へ/);
+  }
+  fireEvent.click(screen.getByRole("radio", { name: /見本のメモ1/ }));
+  click(/^反映する/);
+  await screen.findByRole("alert");
+  click(/^(会話を飛ばす|結果を見る)$/);
+
+  click(/^もう一度この夜を遊ぶ/);
+  expect(confirm.mock.calls[0]![0]).toContain("消えてしまいます");
+  confirm.mockRestore();
+});

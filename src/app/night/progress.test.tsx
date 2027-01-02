@@ -10,6 +10,8 @@ import { textsOf } from "./Terms";
 import { Study } from "./Study";
 import { Result } from "./Result";
 import { start } from "./dutyState";
+import { toStory } from "./talk";
+import { sceneAt } from "../prologue/stage";
 import type { Game } from "@/nights/schema";
 
 const { night } = parseNight(samplePublic, sampleSecret);
@@ -165,4 +167,13 @@ test("2段階目の途中経過は、選択肢を省いた形でも使う", () =
   expect(load({ banner, change, items })).not.toBeNull();
   expect(load({ banner, items })).toBeNull();
   expect(load({ banner, change, items: [{}] })).toBeNull();
+});
+
+test("夜の会話の地の文で、先輩を絵から出せる", () => {
+  const story = toStory("見本", [
+    { who: "先輩", text: "見本のせりふ" },
+    { who: "", text: "見本の地の文", scene: "leave" },
+  ]);
+  expect(sceneAt(story, 0).people).toContain("senpai");
+  expect(sceneAt(story, 1).people).not.toContain("senpai");
 });

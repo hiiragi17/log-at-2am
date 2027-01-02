@@ -37,7 +37,7 @@ type Props = {
 };
 
 export function Result({ clear, state, unsaved, onAgain, next = null, terms }: Props) {
-  const { points, rank } = score(state.minutes, clear.par);
+  const { points, rank } = score(state);
   const missed = clear.review.filter((r) => !r.items.some((id) => state.seen.includes(id))).length;
   return (
     <main className={styles.night}>
@@ -62,7 +62,7 @@ export function Result({ clear, state, unsaved, onAgain, next = null, terms }: P
         <dd>{state.hints}回</dd>
       </dl>
       <p className={styles.empty}>
-        点数は時間で決まります。目安の{clear.par}分を1分こえるごとに −2点。間違いは +5分、裏づけ不足とヒントは +3分です。
+        100点から、間違いは1回 −15点、裏づけ不足とヒントは1回 −5点です。調べた数や時間では下がりません。
       </p>
       {/* 記録できていないと次の夜は開かないので、その間は出さない */}
       {next !== null && !unsaved && (

@@ -143,7 +143,13 @@ test("外すとお客さんが離れ、2回直すと解説が出る", async () =
   expect(screen.getByText(/復旧/)).toBeTruthy();
   expect(screen.getByText("ここに起きていたことの解説が入ります。")).toBeTruthy();
 
+  // 確認で断ると、結果の画面のまま
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   open(/もう一度/);
+  expect(screen.getByRole("button", { name: /もう一度/ })).toBeTruthy();
+  confirm.mockReturnValue(true);
+  open(/もう一度/);
+  confirm.mockRestore();
   expect(time()).toBe("02:00");
 });
 

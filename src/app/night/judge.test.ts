@@ -43,10 +43,10 @@ test("形のおかしい引数は受け付けない", async () => {
   await expect(submitAnswer(1, "v", { ...right, stage: 3 as 1 })).rejects.toThrow();
 });
 
-test("点数は目安の時間を超えた分だけ下がる", () => {
-  expect([score(14, 14), score(24, 14), score(200, 14)]).toEqual([
+test("点数は間違い、裏づけ不足、ヒントの回数だけで下がる", () => {
+  expect([score({ wrong: 0, hints: 0 }), score({ wrong: 1, weak: 1, hints: 1 }), score({ wrong: 9, weak: 0, hints: 0 })]).toEqual([
     { points: 100, rank: "S" },
-    { points: 80, rank: "A" },
+    { points: 75, rank: "A" },
     { points: 10, rank: "C" },
   ]);
 });

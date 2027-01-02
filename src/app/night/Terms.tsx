@@ -15,10 +15,13 @@ type Props = {
   terms: NightPublic["terms"];
   /** いま画面に出ている文章。ここに出てくる言葉だけを並べる (まだ見ていない所の言葉は出さない) */
   text: string;
+  /** 前に閉じた時に並んでいた言葉。渡すと、増えた分に印が付く */
+  known?: string[] | null;
+  onSeen?: (words: string[]) => void;
 };
 
 /** 言葉をタップすると、一言の説明が出る */
-export function Terms({ terms = [], text }: Props) {
+export function Terms({ terms = [], text, known = null, onSeen }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   // JSON にした文章の改行 (\n) は、言葉の区切りにする
   const plain = text.replaceAll("\\n", " ");
@@ -26,17 +29,29 @@ export function Terms({ terms = [], text }: Props) {
   if (shown.length === 0) return null;
   const note = shown.find((t) => t.word === open)?.note;
 
+  const isNew = (word: string) => known !== null && !known.includes(word);
+  const added = shown.filter((t) => isNew(t.word)).length;
+
+  // 増えると画面がうるさくなるので、たたんでおく
   return (
-    <aside className={styles.terms} aria-label="ことばの説明">
-      <small>わからない言葉はタップ</small>
+    <details
+      className={styles.terms}
+      onToggle={(e) => {
+        if (!e.currentTarget.open) onSeen?.(shown.map((t) => t.word));
+      }}
+    >
+      <summary>
+        ことばの説明 ({shown.length}){added > 0 && <b> 新しい言葉 {added}</b>}
+      </summary>
       <div>
         {shown.map((t) => (
           <button key={t.word} type="button" aria-expanded={open === t.word} onClick={() => setOpen(open === t.word ? null : t.word)}>
             {t.word}
+            {isNew(t.word) && <i aria-label="(新しい)">●</i>}
           </button>
         ))}
       </div>
       {note && <p role="status">{note}</p>}
-    </aside>
+    </details>
   );
 }

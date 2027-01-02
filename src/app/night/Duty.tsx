@@ -10,7 +10,7 @@ import { advance, called, clock, isDone, isVisible, mergeItems, miss, start, tog
 import { ItemBody } from "./ItemBody";
 import { NightScene } from "./NightScene";
 import { NightTalk } from "./NightTalk";
-import { clearProgress, loadProgress, progressKey, saveProgress, type Progress } from "./progress";
+import { loadProgress, progressKey, saveProgress, type Progress } from "./progress";
 import { Study } from "./Study";
 import { Terms } from "./Terms";
 import type { Verdict } from "./judge";
@@ -32,6 +32,9 @@ type Props = {
 
 const noSubscribe = () => () => {};
 
+/** 開いた調べ先を、下の固定ボタンに隠れない所まで出す (余白は CSS の scroll-margin) */
+const reveal = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "nearest" });
+
 /** 途中経過は端末にしかないので、ブラウザで開いてから読む */
 export function Duty({ owner = "local", ...props }: Props) {
   const ready = useSyncExternalStore(noSubscribe, () => true, () => false);
@@ -44,7 +47,7 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
   /** 夜の前の会話を見終わったか。遊び直す時は、もう出さない */
   const [briefed, setBriefed] = useState(saved?.briefed ?? false);
   /** クリアした後の会話を見終わったか */
-  const [debriefed, setDebriefed] = useState(false);
+  const [debriefed, setDebriefed] = useState(Boolean(saved?.clear));
   const [view, setView] = useState<Progress["view"]>(saved?.view ?? "look");
   const [picks, setPicks] = useState<Picks>(saved?.picks ?? noPicks);
   const [firstStep, setFirstStep] = useState(saved?.firstStep ?? 0);
@@ -54,12 +57,15 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
   const [failed, setFailed] = useState(false);
   const [stale, setStale] = useState(false);
   const [second, setSecond] = useState<Stage2 | null>(saved?.second ?? null);
-  const [clear, setClear] = useState<Clear | null>(null);
+  const [clear, setClear] = useState<Clear | null>(saved?.clear ?? null);
   /** クリアを記録できなかった時の、送り直す答え。サーバーで判定し直して記録する */
   const [unsaved, setUnsaved] = useState<Parameters<typeof submitAnswer>[2] | null>(null);
 
   /** 遊んでいる予習。閉じている時は null */
   const [study, setStudy] = useState<NightPublic["study"] | null>(saved?.study ?? null);
+
+  /** ことばの説明を最後に閉じた時に、並んでいた言葉。その後に増えた分に印を付ける */
+  const [known, setKnown] = useState<string[] | null>(null);
 
   const { minutes, seen, open, found, memos, lost } = state;
   const stage = second ? 2 : 1;
@@ -73,10 +79,10 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
   const track = clear ? (debriefed ? "dawn" : "story") : !briefed ? "story" : study ? "night" : "tense";
   useEffect(() => music(track), [track]);
 
-  // クリアを記録できたら消す。記録できていない間は残して、開き直せば答え直せるようにする
+  // クリアを記録できていない間は、結果を残さない (開き直して、答え直せるようにする)
   useEffect(() => {
-    if (!clear) saveProgress(saveKey, version, { state, briefed, study, view, picks, firstStep, feedback, hint, second });
-    else if (!unsaved) clearProgress(saveKey);
+    if (clear && unsaved) return;
+    saveProgress(saveKey, version, { state, briefed, study, view, picks, firstStep, feedback, hint, second, clear });
   }, [saveKey, version, state, briefed, study, view, picks, firstStep, feedback, hint, second, clear, unsaved]);
 
   // メモに書き留めた時だけ鳴らす (閉じた時や、調べ済みを開き直した時は鳴らさない)。調べ先が増えた時は、違う音にする
@@ -176,7 +182,8 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
       setHint(text);
       sfx("ring");
       setState(called);
-      window.scrollTo?.(0, 0);
+      // ヒントが描かれてから、そこまで動かす
+      setTimeout(() => document.getElementById("hint")?.scrollIntoView?.({ block: "center" }), 0);
     });
 
   if (!briefed) {
@@ -220,7 +227,7 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
         />
       );
     }
-    return <Result clear={clear} state={state} unsaved={save} next={next} onAgain={reset} />;
+    return <Result terms={night.terms} clear={clear} state={state} unsaved={save} next={next} onAgain={reset} />;
   }
 
   return (
@@ -295,7 +302,7 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
             {banner.text}
           </div>
           {hint && (
-            <p role="status" className={styles.hint}>
+            <p id="hint" role="status" className={styles.hint}>
               先輩「{hint}」
             </p>
           )}
@@ -306,7 +313,10 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
               </button>
             </p>
           )}
-          <Terms terms={night.terms} text={visibleText} />
+          {memos.length === 0 && (
+            <p className={styles.guide}>気になる場所を押して調べます (押すとゲームの時刻が進みます)。原因が分かったら、下の「原因を特定する」へ。</p>
+          )}
+          <Terms terms={night.terms} text={visibleText} known={known} onSeen={setKnown} />
           <details>
             <summary>構成</summary>
             <ol className={styles.map}>
@@ -323,7 +333,7 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
                 <h2>{group.title}</h2>
                 {shown.length === 0 && <p className={styles.empty}>調べ先は、手がかりを調べると増えることがあります。</p>}
                 {shown.map((i) => (
-                  <div key={i.id} className={styles.item}>
+                  <div key={i.id} className={styles.item} ref={open === i.id ? reveal : undefined}>
                     <button type="button" aria-expanded={open === i.id} onClick={() => look(i.id)}>
                       <span className={styles.label}>
                         {i.name}
@@ -396,6 +406,8 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
           {/* ヒントの返事は調査画面に切り替えるので、待つ間は診断に移らせない */}
           <button
             type="button"
+            // 何も調べていないうちは、目立たせない
+            className={memos.length === 0 ? styles.ghost : undefined}
             disabled={sending}
             onClick={() => {
               setFeedback(null);

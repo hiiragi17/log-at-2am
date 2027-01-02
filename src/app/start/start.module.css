@@ -288,3 +288,10 @@
 .volume button[aria-pressed="true"] {
   border-color: #ffb547;
 }
+
+/* 選ぶ場所を広くするために、固定する絵は低く切り出す */
+.preview canvas {
+  aspect-ratio: 11 / 5;
+  object-fit: cover;
+  object-position: 50% 96%;
+}

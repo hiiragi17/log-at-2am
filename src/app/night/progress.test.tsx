@@ -4,6 +4,8 @@ import samplePublic from "@/nights/sample/public.json";
 import sampleSecret from "@/nights/sample/secret.json";
 import { parseNight } from "@/nights/parse";
 import { Duty } from "./Duty";
+import { ItemBody } from "./ItemBody";
+import { pausedAt, progressKey } from "./progress";
 import { Study } from "./Study";
 import type { Game } from "@/nights/schema";
 
@@ -81,4 +83,19 @@ test("予習の言葉は、解説が出てから並ぶ", () => {
   expect(screen.queryByRole("button", { name: "見本の解説" })).toBeNull();
   click(/見本の行B/);
   expect(screen.getAllByRole("button", { name: "見本の解説" }).length).toBeGreaterThan(0);
+});
+
+test("長いログは端末の出力と同じ枠で出し、日本語の文章はそのまま", () => {
+  const { container } = render(
+    <ItemBody body={[{ type: "text", text: "[01:00:00] sample log line\nsecond line" }, { type: "text", text: "これは見本の文章です。\n二行目です。" }]} />,
+  );
+  expect(container.querySelectorAll("pre")).toHaveLength(1);
+});
+
+test("マイページ用の時刻は、途中の時だけ", () => {
+  play();
+  expect(pausedAt(progressKey("local", 1))).toBeNull();
+  begin();
+  click(/見本の手がかり1/);
+  expect(pausedAt(progressKey("local", 1))).toBeGreaterThan(0);
 });

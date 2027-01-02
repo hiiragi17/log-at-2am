@@ -20,6 +20,8 @@ export type Progress = {
   feedback: { title: string; why: string } | null;
   hint: string;
   second: Extract<Verdict, { kind: "fixed" }>["stage2"] | null;
+  /** クリアした後は結果。開き直すと、結果の画面が出る */
+  clear?: Extract<Verdict, { kind: "cleared" }>["clear"] | null;
 };
 
 /** 同じ端末を使う別の人の続きは出さないように、持ち主ごとに分ける */
@@ -37,6 +39,17 @@ export function loadProgress(key: string, version: string): Progress | null {
   }
 }
 
+/** マイページに出す、途中の時刻 (分)。途中でなければ null。夜の版は、開いた時に確かめる */
+export function pausedAt(key: string): number | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "null");
+    if (saved?.format !== FORMAT || !saved.progress.briefed || saved.progress.clear) return null;
+    return saved.progress.state.minutes;
+  } catch {
+    return null;
+  }
+}
+
 export function saveProgress(key: string, version: string, progress: Progress) {
   try {
     localStorage.setItem(key, JSON.stringify({ format: FORMAT, version, progress }));
@@ -45,10 +58,3 @@ export function saveProgress(key: string, version: string, progress: Progress) {
   }
 }
 
-export function clearProgress(key: string) {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // 保存できない端末には、残っていない
-  }
-}

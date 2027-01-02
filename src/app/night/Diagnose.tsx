@@ -60,6 +60,7 @@ export function Diagnose({ night, terms, memos, picks, onPick, firstStep, feedba
       </fieldset>
       {/* いま並んでいる選択肢の言葉だけ。次の問いの分は、先に出さない */}
       <Terms key={step} terms={terms} text={choices.map((c) => c.label).join("\n")} />
+      {choices.length > 0 && !picks[key] && <p className={styles.empty}>1つ選ぶと、次へ進めます。</p>}
       <div className={styles.actions}>
         {step > 0 && (
           <button type="button" className={styles.ghost} onClick={() => setStep(step - 1)}>

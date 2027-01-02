@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { defaultProfile, displayName, getProfile, subscribeProfile } from "@/lib/profile";
+import { clock } from "../night/dutyState";
+import { pausedAt, progressKey } from "../night/progress";
 import { Portrait } from "../start/Portrait";
 import styles from "../start/start.module.css";
 
@@ -13,7 +15,16 @@ const TABS = [
   ["past", "ふりかえる"],
 ] as const;
 
-export function MyPage({ nights }: { nights: NightCard[] }) {
+const noSubscribe = () => () => {};
+
+/** 途中経過は端末にしかないので、ブラウザで読む */
+function Status({ owner, night, cleared }: { owner: string; night: number; cleared: boolean }) {
+  const minutes = useSyncExternalStore(noSubscribe, () => pausedAt(progressKey(owner, night)), () => null);
+  if (minutes !== null) return <small>つづきから ({clock(minutes)})</small>;
+  return <small>{cleared ? "復旧ずみ" : "当直へ"}</small>;
+}
+
+export function MyPage({ nights, owner = "local" }: { nights: NightCard[]; owner?: string }) {
   const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("duty");
 
@@ -75,7 +86,7 @@ export function MyPage({ nights }: { nights: NightCard[] }) {
                     <span>
                       {n.no}「{n.title}」
                     </span>
-                    <small>{n.cleared ? "復旧ずみ" : "当直へ"}</small>
+                    <Status owner={owner} night={n.night} cleared={n.cleared} />
                   </Link>
                 ) : (
                   // まだ開いていない夜は、題名を出さない

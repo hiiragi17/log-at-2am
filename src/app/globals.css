@@ -33,6 +33,13 @@ button {
   cursor: pointer;
 }
 
+/* 押せない時は、色を落として分かるようにする */
+button:disabled {
+  opacity: 0.4;
+  filter: grayscale(1);
+  cursor: default;
+}
+
 footer {
   display: flex;
   flex-wrap: wrap;

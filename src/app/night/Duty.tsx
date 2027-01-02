@@ -7,7 +7,9 @@ import type { NightPublic } from "@/nights/schema";
 import { askHint, submitAnswer } from "./actions";
 import { Diagnose, noPicks, type Picks } from "./Diagnose";
 import { advance, called, clock, isDone, isVisible, mergeItems, miss, start, toggleItem, weak } from "./dutyState";
+import { cutName, defaultProfile, getProfile, subscribeProfile } from "@/lib/profile";
 import { ItemBody } from "./ItemBody";
+import { withName } from "./withName";
 import { NightScene } from "./NightScene";
 import { NightTalk } from "./NightTalk";
 import { loadProgress, progressKey, saveProgress, type Progress } from "./progress";
@@ -28,8 +30,6 @@ type Props = {
   next?: number | null;
   /** 途中経過の持ち主。ログインが未設定の環境では local */
   owner?: string;
-  /** この分数までに直せば満点 */
-  par?: number;
 };
 
 const noSubscribe = () => () => {};
@@ -61,7 +61,7 @@ export function Duty({ owner = "local", ...props }: Props) {
 
 type NightProps = Omit<Props, "owner"> & { saveKey: string; onBusy: (value: boolean) => void };
 
-function Night({ no, night, version, next = null, par, saveKey, onBusy }: NightProps) {
+function Night({ no, night, version, next = null, saveKey, onBusy }: NightProps) {
   const [saved] = useState(() => loadProgress(saveKey, version));
   const [state, setState] = useState(saved?.state ?? start);
   /** 夜の前の会話を見終わったか。遊び直す時は、もう出さない */
@@ -89,7 +89,9 @@ function Night({ no, night, version, next = null, par, saveKey, onBusy }: NightP
 
   const { minutes, seen, open, found, memos, lost } = state;
   const stage = second ? 2 : 1;
-  const items = second ? mergeItems(night.items, second.items) : night.items;
+  // 調べ先の本文の {name} は、会話と同じく遊ぶ人の名前にする
+  const profile = useSyncExternalStore(subscribeProfile, getProfile, () => defaultProfile);
+  const items = withName(second ? mergeItems(night.items, second.items) : night.items, cutName(profile.name.trim()) || "新人");
   const banner = second?.banner ?? night.banner;
   const now = { ...night, causes: second?.causes ?? night.causes, fixes: second?.fixes ?? night.fixes };
   const games = [...(night.study ?? []), ...(second?.study ?? [])];
@@ -351,7 +353,7 @@ function Night({ no, night, version, next = null, par, saveKey, onBusy }: NightP
             </p>
           )}
           {memos.length === 0 && (
-            <p className={styles.guide}>気になる場所を押して調べます (押すとゲームの時刻が進みます)。原因が分かったら、下の「原因を特定する」へ。{par !== undefined && ` ${par}分以内に直せると満点です。`}</p>
+            <p className={styles.guide}>気になる場所を押して調べます (押すとゲームの時刻が進みます)。原因が分かったら、下の「原因を特定する」へ。じっくり調べても点は下がりません。</p>
           )}
           <Terms terms={night.terms} text={visibleText} known={known} onSeen={setKnown} />
           <details>

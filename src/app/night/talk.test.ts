@@ -23,3 +23,8 @@ test("話し手の名前と表情を、会話の画面の形にする", () => {
     { who: "narration", text: "toString「g」" },
   ]);
 });
+
+test("せりふの行でも、先輩を絵から出せる", () => {
+  const { lines } = toStory("見本", [{ who: "あなた", text: "a", scene: "leave" }]);
+  expect(lines[0]).toMatchObject({ who: "you", scene: "leave" });
+});

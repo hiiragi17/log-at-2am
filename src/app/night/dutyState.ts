@@ -96,8 +96,9 @@ export const weak = (s: DutyState): DutyState => ({ ...s, minutes: s.minutes + 3
 /** 先輩に電話 */
 export const called = (s: DutyState): DutyState => ({ ...s, minutes: s.minutes + 3, hints: s.hints + 1 });
 
-export function score(minutes: number, par: number) {
-  const points = Math.max(10, Math.min(100, 100 - (minutes - par) * 2));
+/** 調べた数では下げない。下がるのは、間違い、裏づけ不足、ヒントの時だけ */
+export function score({ wrong, weak = 0, hints }: Pick<DutyState, "wrong" | "weak" | "hints">) {
+  const points = Math.max(10, 100 - wrong * 15 - (weak + hints) * 5);
   const rank = points >= 90 ? "S" : points >= 70 ? "A" : points >= 50 ? "B" : "C";
   return { points, rank };
 }

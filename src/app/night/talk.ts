@@ -16,7 +16,7 @@ function toLine({ who, text, mood, scene }: TalkLine): Line {
   if (who === "page") return { who: "paper", text, scene: "note" };
   if (who === "record") return { who: "record", text };
   if (who === "") return { who: "narration", text, scene };
-  if (Object.hasOwn(WHO, who)) return { who: WHO[who as keyof typeof WHO], mood: MOOD[mood ?? "normal"], text };
+  if (Object.hasOwn(WHO, who)) return { who: WHO[who as keyof typeof WHO], mood: MOOD[mood ?? "normal"], text, scene };
   // 知らない名前は、地の文にして名前を残す
   return { who: "narration", text: `${who}「${text}」` };
 }

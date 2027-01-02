@@ -52,10 +52,12 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
   const track = clear ? "dawn" : briefed && !study ? "tense" : "night";
   useEffect(() => music(track), [track]);
 
-  // 手がかりを書き留めた時の音。調べ先が増えた時は、違う音にする
-  useEffect(() => {
-    if (memos.length > 0) sfx(found.length > 0 ? "found" : "get");
-  }, [memos.length, found.length]);
+  // メモに書き留めた時だけ鳴らす (閉じた時や、調べ済みを開き直した時は鳴らさない)。調べ先が増えた時は、違う音にする
+  const look = (id: string) => {
+    const opened = toggleItem(items, state, id);
+    if (opened.memos !== state.memos) sfx(opened.found.length > 0 ? "found" : "get");
+    setState(opened);
+  };
 
   const reset = () => {
     setState(start);
@@ -284,7 +286,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
                 {shown.length === 0 && <p className={styles.empty}>調べ先は、手がかりを調べると増えることがあります。</p>}
                 {shown.map((i) => (
                   <div key={i.id} className={styles.item}>
-                    <button type="button" aria-expanded={open === i.id} onClick={() => setState(toggleItem(items, state, i.id))}>
+                    <button type="button" aria-expanded={open === i.id} onClick={() => look(i.id)}>
                       <span className={styles.label}>
                         {i.name}
                         <small>{i.desc}</small>

@@ -7,7 +7,7 @@ import { defaultSound, getSound, music, pause, setSound, sfx, subscribeSound, wa
 export const useSound = () => useSyncExternalStore(subscribeSound, getSound, () => defaultSound);
 
 /** 全部の画面の下に置く、音のオン・オフ。夜の画面の曲は、当直画面 (Duty) が選ぶ */
-export function Sound() {
+export function SoundToggle() {
   const { on } = useSound();
   const path = usePathname();
 

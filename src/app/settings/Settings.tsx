@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { defaultProfile, saveProfile } from "@/lib/profile";
-import { useSound } from "@/lib/Sound";
+import { useSound } from "@/lib/SoundToggle";
 import { setSound, sfx, type Volume } from "@/lib/sound";
 import { signOut } from "../auth/actions";
 import styles from "../start/start.module.css";

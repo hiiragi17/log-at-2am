@@ -33,7 +33,10 @@ export function loadProgress(key: string, version: string): Progress | null {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
     if (saved?.format !== FORMAT || saved.version !== version) return null;
     const { state } = saved.progress;
-    return Array.isArray(state.seen) && Array.isArray(state.memos) ? saved.progress : null;
+    // 壊れた記録で開けなくならないように、画面で使う形を確かめる
+    const lists = [state.seen, state.stale, state.found, state.memos].every(Array.isArray);
+    const numbers = [state.minutes, state.lost, state.wrong, state.hints].every(Number.isFinite);
+    return lists && numbers && saved.progress.picks ? saved.progress : null;
   } catch {
     return null;
   }

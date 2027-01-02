@@ -1,11 +1,12 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import samplePublic from "@/nights/sample/public.json";
 import sampleSecret from "@/nights/sample/secret.json";
 import { parseNight } from "@/nights/parse";
 import { Duty } from "./Duty";
 import { ItemBody } from "./ItemBody";
-import { pausedAt, progressKey } from "./progress";
+import { loadProgress, pausedAt, progressKey } from "./progress";
+import { textsOf } from "./Terms";
 import { Study } from "./Study";
 import type { Game } from "@/nights/schema";
 
@@ -98,4 +99,27 @@ test("マイページ用の時刻は、途中の時だけ", () => {
   begin();
   click(/見本の手がかり1/);
   expect(pausedAt(progressKey("local", 1))).toBeGreaterThan(0);
+});
+
+test("別のタブが保存したら、そちらの途中経過に合わせる", () => {
+  play();
+  begin();
+  const key = progressKey("local", 1);
+  const saved = JSON.parse(localStorage.getItem(key)!);
+  saved.progress.state.minutes = 30;
+  localStorage.setItem(key, JSON.stringify(saved));
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage", { key }));
+  });
+  expect(screen.getByLabelText("ゲーム内の時刻").textContent).toBe("02:30");
+});
+
+test("形が壊れた途中経過は使わない", () => {
+  const key = progressKey("local", 1);
+  localStorage.setItem(key, JSON.stringify({ format: 1, version: "v", progress: { state: { seen: [], memos: [] } } }));
+  expect(loadProgress(key, "v")).toBeNull();
+});
+
+test("言葉を探す文章には、項目の名前を入れない", () => {
+  expect(textsOf([{ type: "text", title: "見本A", body: ["見本B", null, 1] }])).toEqual(["見本A", "見本B"]);
 });

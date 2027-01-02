@@ -4,6 +4,14 @@ import { useState } from "react";
 import type { NightPublic } from "@/nights/schema";
 import styles from "./night.module.css";
 
+/** 中身の文字列だけを取り出す (項目の名前や type は、画面に出ないので入れない) */
+export const textsOf = (value: unknown): string[] =>
+  typeof value === "string"
+    ? [value]
+    : value && typeof value === "object"
+      ? Object.entries(value).flatMap(([key, v]) => (key === "type" ? [] : textsOf(v)))
+      : [];
+
 /** 英数字の言葉は、ほかの語の一部 (class の中の ss など) には当てない */
 function appears(text: string, word: string) {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -23,9 +31,7 @@ type Props = {
 /** 言葉をタップすると、一言の説明が出る */
 export function Terms({ terms = [], text, known = null, onSeen }: Props) {
   const [open, setOpen] = useState<string | null>(null);
-  // JSON にした文章の改行 (\n) は、言葉の区切りにする
-  const plain = text.replaceAll("\\n", " ");
-  const shown = terms.filter((t) => appears(plain, t.word));
+  const shown = terms.filter((t) => appears(text, t.word));
   if (shown.length === 0) return null;
   const note = shown.find((t) => t.word === open)?.note;
 
@@ -37,7 +43,8 @@ export function Terms({ terms = [], text, known = null, onSeen }: Props) {
     <details
       className={styles.terms}
       onToggle={(e) => {
-        if (!e.currentTarget.open) onSeen?.(shown.map((t) => t.word));
+        // 前に見た言葉は、一覧から一度消えても、新しい扱いにしない
+        if (!e.currentTarget.open) onSeen?.([...new Set([...(known ?? []), ...shown.map((t) => t.word)])]);
       }}
     >
       <summary>

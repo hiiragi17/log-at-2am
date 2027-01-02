@@ -12,7 +12,7 @@ import { NightScene } from "./NightScene";
 import { NightTalk } from "./NightTalk";
 import { loadProgress, progressKey, saveProgress, type Progress } from "./progress";
 import { Study } from "./Study";
-import { Terms } from "./Terms";
+import { Terms, textsOf } from "./Terms";
 import type { Verdict } from "./judge";
 import styles from "./night.module.css";
 import { Result, UnsavedAlert } from "./Result";
@@ -38,7 +38,18 @@ const reveal = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "neares
 /** 途中経過は端末にしかないので、ブラウザで開いてから読む */
 export function Duty({ owner = "local", ...props }: Props) {
   const ready = useSyncExternalStore(noSubscribe, () => true, () => false);
-  return ready ? <Night {...props} saveKey={progressKey(owner, props.no)} /> : null;
+  const key = progressKey(owner, props.no);
+  const { version } = props;
+  // 同じ夜を別のタブで進めた時は、そちらの途中経過で開き直す (古い画面で上書きしないように)
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    const follow = (e: StorageEvent) => {
+      if (e.key === key && loadProgress(key, version)) setRound((n) => n + 1);
+    };
+    window.addEventListener("storage", follow);
+    return () => window.removeEventListener("storage", follow);
+  }, [key, version]);
+  return ready ? <Night key={round} {...props} saveKey={key} /> : null;
 }
 
 function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"> & { saveKey: string }) {
@@ -193,13 +204,15 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
     }} />;
   }
 
-  // 調査画面に出ている文章。この中の言葉だけ、説明を出す (原因の選択肢の言葉は、先に並べるとヒントになるので入れない)
-  const visibleText = JSON.stringify([
+  // 調査画面にいま出ている文章。この中の言葉だけ、説明を出す (原因の選択肢の言葉は、先に並べるとヒントになるので入れない)
+  const visibleText = textsOf([
     banner,
+    hint,
     night.map,
-    // 中身は、調べた後だけ。更新された所は、調べ直すまで入れない
-    items.filter((i) => isVisible(i, seen)).map((i) => [i.name, i.desc, isDone(state, i.id) ? [i.memo, i.body] : null]),
-  ]);
+    night.groups.map((g) => g.title),
+    // 中身は開いている所だけ。更新された所は、調べ直すまで入れない
+    items.filter((i) => isVisible(i, seen)).map((i) => [i.name, i.desc, open === i.id && isDone(state, i.id) ? i.body : null]),
+  ]).join("\n");
 
   if (study) {
     return (

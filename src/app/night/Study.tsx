@@ -28,12 +28,13 @@ function WindowGame({ game, onClear, terms }: Play<"window">) {
     setOpened(false);
   };
 
+  const rule = `店員${game.staff}人が同時に働きます。窓口を1回使うのに${game.use}秒。${game.wait}秒を超えて待つとエラーです。`;
+  const result = opened && errors > 0 ? `${errors}人がエラーになりました。窓口の数を変えてみましょう。` : "";
+
   return (
     <>
-      <p>
-        店員{game.staff}人が同時に働きます。窓口を1回使うのに{game.use}秒。{game.wait}秒を超えて待つとエラーです。
-      </p>
-      <Terms terms={terms} text={words(game.title, game.say)} />
+      <p>{rule}</p>
+      <Terms terms={terms} text={words(game.title, game.say, rule, "窓口の数", "店を開ける", result)} />
       <div className={styles.stepper}>
         <span>窓口の数</span>
         <button type="button" aria-label="窓口を減らす" disabled={solved || windows <= 1} onClick={() => change(windows - 1)}>
@@ -56,7 +57,7 @@ function WindowGame({ game, onClear, terms }: Play<"window">) {
       >
         店を開ける
       </button>
-      {opened && errors > 0 && <p role="status">{errors}人がエラーになりました。窓口の数を変えてみましょう。</p>}
+      {result && <p role="status">{result}</p>}
     </>
   );
 }
@@ -74,7 +75,7 @@ function LinesGame({ game, onClear, terms }: Play<"lines">) {
       <p>
         原因を言っている行をタップしてください。({index + 1} / {game.rounds.length})
       </p>
-      <Terms terms={terms} text={words(game.title, game.say, ...round.lines, picked === null ? "" : right ? round.why : round.miss)} />
+      <Terms terms={terms} text={words(game.title, game.say, "原因を言っている行をタップしてください。", ...round.lines, picked === null ? "" : right ? round.why : round.miss)} />
       <LinesPicture
         lengths={round.lines.map((line) => line.length)}
         picked={picked}
@@ -128,10 +129,13 @@ function MultiplyGame({ game, onClear, terms }: Play<"multiply">) {
     setChecked(false);
   };
 
+  const rule = `合計を上限の${game.limit}以下にしてください。`;
+  const result = checked && total > game.limit ? `上限の${game.limit}を超えています。` : "";
+
   return (
     <>
-      <p>合計を上限の{game.limit}以下にしてください。</p>
-      <Terms terms={terms} text={words(game.title, game.say, ...game.factors.map((f) => f.label))} />
+      <p>{rule}</p>
+      <Terms terms={terms} text={words(game.title, game.say, rule, ...game.factors.map((f) => f.label), result)} />
       {game.factors.map((f, i) => (
         <div key={f.label} className={styles.stepper}>
           <span>{f.label}</span>
@@ -163,7 +167,7 @@ function MultiplyGame({ game, onClear, terms }: Play<"multiply">) {
       >
         確かめる
       </button>
-      {checked && total > game.limit && <p role="status">上限の{game.limit}を超えています。</p>}
+      {result && <p role="status">{result}</p>}
     </>
   );
 }

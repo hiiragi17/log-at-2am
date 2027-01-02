@@ -76,9 +76,11 @@ export function Result({ clear, state, unsaved, onAgain, next = null, terms }: P
       <p className={styles.text}>{clear.takeaway}</p>
       <h2>引き継ぎノートに増えた一行</h2>
       <p className={styles.text}>{clear.line}</p>
-      <Terms terms={terms} text={[clear.story, clear.takeaway, clear.line, ...clear.review.map((r) => r.why)].join("\n")} />
+      <Terms terms={terms} text={[clear.story, clear.takeaway, clear.line].join("\n")} />
       <details className={styles.review}>
         <summary>手がかりの振り返り{missed > 0 && ` (見落とし ${missed}件)`}</summary>
+        {/* 振り返りにだけある言葉は、開くまで出さない */}
+        <Terms terms={terms} text={clear.review.flatMap((r) => [r.section, r.name, r.why]).join("\n")} />
         <ul className={styles.memo}>
           {clear.review.map((r, i) => (
             <li key={i}>

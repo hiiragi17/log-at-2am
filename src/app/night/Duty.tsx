@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { music, sfx } from "@/lib/sound";
 import type { NightPublic } from "@/nights/schema";
 import { askHint, submitAnswer } from "./actions";
@@ -42,17 +42,24 @@ export function Duty({ owner = "local", ...props }: Props) {
   const { version } = props;
   // 同じ夜を別のタブで進めた時は、そちらの途中経過で開き直す (古い画面で上書きしないように)
   const [round, setRound] = useState(0);
+  // 記録できていないクリア結果は端末に無いので、その間や送っている途中は開き直さない
+  const busy = useRef(false);
+  const onBusy = useCallback((value: boolean) => {
+    busy.current = value;
+  }, []);
   useEffect(() => {
     const follow = (e: StorageEvent) => {
-      if (e.key === key && loadProgress(key, version)) setRound((n) => n + 1);
+      if (e.key === key && !busy.current && loadProgress(key, version)) setRound((n) => n + 1);
     };
     window.addEventListener("storage", follow);
     return () => window.removeEventListener("storage", follow);
   }, [key, version]);
-  return ready ? <Night key={round} {...props} saveKey={key} /> : null;
+  return ready ? <Night key={round} {...props} saveKey={key} onBusy={onBusy} /> : null;
 }
 
-function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"> & { saveKey: string }) {
+type NightProps = Omit<Props, "owner"> & { saveKey: string; onBusy: (value: boolean) => void };
+
+function Night({ no, night, version, next = null, saveKey, onBusy }: NightProps) {
   const [saved] = useState(() => loadProgress(saveKey, version));
   const [state, setState] = useState(saved?.state ?? start);
   /** 夜の前の会話を見終わったか。遊び直す時は、もう出さない */
@@ -89,6 +96,8 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
   // 夜の前後の会話は物語の曲、予習は静かな曲、調査中は緊迫した曲、結果は夜明けの曲
   const track = clear ? (debriefed ? "dawn" : "story") : !briefed ? "story" : study ? "night" : "tense";
   useEffect(() => music(track), [track]);
+
+  useEffect(() => onBusy(sending || unsaved !== null), [onBusy, sending, unsaved]);
 
   // クリアを記録できていない間は、結果を残さない (開き直して、答え直せるようにする)
   useEffect(() => {

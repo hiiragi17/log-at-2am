@@ -8,6 +8,8 @@ import { ItemBody } from "./ItemBody";
 import { loadProgress, pausedAt, progressKey } from "./progress";
 import { textsOf } from "./Terms";
 import { Study } from "./Study";
+import { Result } from "./Result";
+import { start } from "./dutyState";
 import type { Game } from "@/nights/schema";
 
 const { night } = parseNight(samplePublic, sampleSecret);
@@ -122,4 +124,39 @@ test("形が壊れた途中経過は使わない", () => {
 
 test("言葉を探す文章には、項目の名前を入れない", () => {
   expect(textsOf([{ type: "text", title: "見本A", body: ["見本B", null, 1] }])).toEqual(["見本A", "見本B"]);
+});
+
+test("中身の壊れた途中経過は使わない", () => {
+  play();
+  begin();
+  const key = progressKey("local", 1);
+  const good = localStorage.getItem(key)!;
+  expect(loadProgress(key, "v")).not.toBeNull();
+  for (const broken of [{ clear: {} }, { second: {} }, { state: { memos: [null] } }]) {
+    const saved = JSON.parse(good);
+    Object.assign(saved.progress.state, broken.state);
+    Object.assign(saved.progress, { ...broken, state: saved.progress.state });
+    localStorage.setItem(key, JSON.stringify(saved));
+    expect(loadProgress(key, "v")).toBeNull();
+  }
+});
+
+test("振り返りだけにある言葉は、振り返りの中に置く", () => {
+  const clear = { par: 10, talk: [], page: "見本の紙", story: "見本の話", takeaway: "見本の持ち帰り", line: "見本の一行", review: [{ name: "見本の手がかり", items: [], why: "見本の理由" }] };
+  render(
+    <Result clear={clear} state={start} unsaved={null} onAgain={() => {}} terms={[{ word: "見本の理由", note: "見本の説明" }]} />,
+  );
+  // 言葉の一覧 (details) が、振り返りの details の中にある
+  const list = screen.getByRole("button", { name: "見本の理由", hidden: true }).closest("details")!;
+  expect(list.parentElement?.closest("details")?.textContent).toContain("手がかりの振り返り");
+});
+
+test("2段階目の途中経過は、選択肢を省いた形でも使う", () => {
+  play();
+  begin();
+  const key = progressKey("local", 1);
+  const saved = JSON.parse(localStorage.getItem(key)!);
+  saved.progress.second = { banner: { title: "見本", body: "見本" }, items: [] };
+  localStorage.setItem(key, JSON.stringify(saved));
+  expect(loadProgress(key, "v")).not.toBeNull();
 });

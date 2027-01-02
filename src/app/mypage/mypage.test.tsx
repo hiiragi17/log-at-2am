@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MyPage } from "./MyPage";
 
@@ -60,4 +60,15 @@ test("タブは左右キーで移れて、Tab キーで止まるのは選んで�
     expect(document.activeElement).toBe(tab(to));
     expect([tab(from).tabIndex, tab(to).tabIndex]).toEqual([-1, 0]);
   }
+});
+
+test("別のタブで進めたら、つづきの時刻も合わせる", () => {
+  render(<MyPage nights={[night(1)]} />);
+  expect(screen.getByRole("link", { name: /第1夜.*当直へ/ })).toBeTruthy();
+  localStorage.setItem("night:local:1", JSON.stringify({ format: 1, progress: { briefed: true, state: { minutes: 30 } } }));
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage", { key: "night:local:1" }));
+  });
+  expect(screen.getByRole("link", { name: /第1夜.*つづきから \(02:30\)/ })).toBeTruthy();
+  localStorage.clear();
 });

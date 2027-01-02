@@ -27,16 +27,33 @@ export type Progress = {
 /** 同じ端末を使う別の人の続きは出さないように、持ち主ごとに分ける */
 export const progressKey = (owner: string, no: number) => `night:${owner}:${no}`;
 
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+const listOf = (v: unknown, ok: (item: unknown) => boolean) => Array.isArray(v) && v.every(ok);
+const isText = (v: unknown) => typeof v === "string";
+const hasTexts = (v: unknown, keys: string[]) => isObject(v) && keys.every((k) => isText(v[k]));
+
+const isClear = (v: unknown) =>
+  isObject(v) &&
+  hasTexts(v, ["story", "takeaway", "line"]) &&
+  Number.isFinite(v.par) &&
+  listOf(v.review, (r) => hasTexts(r, ["name", "why"]) && listOf((r as { items: unknown }).items, isText));
+
+// causes と fixes は、1段階目と同じなら省かれる
+const isSecond = (v: unknown) =>
+  isObject(v) && listOf(v.items, isObject) && [v.causes, v.fixes].every((list) => list === undefined || listOf(list, isObject));
+
 /** 夜の中身が変わっていたら、問題と食い違うので使わない */
 export function loadProgress(key: string, version: string): Progress | null {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
     if (saved?.format !== FORMAT || saved.version !== version) return null;
-    const { state } = saved.progress;
+    const { state, picks, clear, second } = saved.progress;
     // 壊れた記録で開けなくならないように、画面で使う形を確かめる
-    const lists = [state.seen, state.stale, state.found, state.memos].every(Array.isArray);
+    const lists = [state.seen, state.stale, state.found].every((list) => listOf(list, isText));
+    const memos = listOf(state.memos, (m) => hasTexts(m, ["id", "name", "text"]));
     const numbers = [state.minutes, state.lost, state.wrong, state.hints].every(Number.isFinite);
-    return lists && numbers && saved.progress.picks ? saved.progress : null;
+    const rest = isObject(picks) && (!clear || isClear(clear)) && (!second || isSecond(second));
+    return lists && memos && numbers && rest ? saved.progress : null;
   } catch {
     return null;
   }

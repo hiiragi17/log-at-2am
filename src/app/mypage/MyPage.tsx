@@ -15,11 +15,15 @@ const TABS = [
   ["past", "ふりかえる"],
 ] as const;
 
-const noSubscribe = () => () => {};
+// 別のタブで進めたり、やり直したりした時も、時刻を合わせる
+const subscribeStorage = (onChange: () => void) => {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+};
 
 /** 途中経過は端末にしかないので、ブラウザで読む */
 function Status({ owner, night, cleared }: { owner: string; night: number; cleared: boolean }) {
-  const minutes = useSyncExternalStore(noSubscribe, () => pausedAt(progressKey(owner, night)), () => null);
+  const minutes = useSyncExternalStore(subscribeStorage, () => pausedAt(progressKey(owner, night)), () => null);
   if (minutes !== null) return <small>つづきから ({clock(minutes)})</small>;
   return <small>{cleared ? "復旧ずみ" : "当直へ"}</small>;
 }

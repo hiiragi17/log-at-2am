@@ -7,6 +7,7 @@ import { askHint, submitAnswer } from "./actions";
 import { Diagnose, noPicks, type Picks } from "./Diagnose";
 import { advance, called, clock, isDone, isVisible, mergeItems, miss, start, toggleItem, weak } from "./dutyState";
 import { ItemBody } from "./ItemBody";
+import { NightScene } from "./NightScene";
 import { NightTalk } from "./NightTalk";
 import type { Verdict } from "./judge";
 import styles from "./night.module.css";
@@ -207,6 +208,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
         </section>
       ) : view === "look" ? (
         <>
+          <NightScene found={stage === 2 || state.seen.length > 0} wrong={state.wrong} />
           <div className={styles.alert}>
             <strong>{banner.title}</strong>
             {banner.text}

@@ -38,6 +38,17 @@ const DIGITS = {
 };
 const ALERT = ["111", "001", "011", "000", "010"];
 const SLEEP = ["111", "001", "010", "100", "111"];
+/* にゃー。小さい画面に文字を描くとにじむので、ドットで持つ */
+const MEOW = [
+  "1..........1..1.........",
+  "1..11111...1111.........",
+  "1........111...1........",
+  "1..........1..1..1111111",
+  "1..........1.1..........",
+  "1.1.........1...........",
+  "11.1........1...........",
+  "1...11111...............",
+];
 const FOOTPRINTS: Point[] = [
   [140, 100],
   [130, 106],
@@ -55,7 +66,7 @@ const BLACKOUTS: Point[] = [
   [3.85, 3.95],
 ];
 
-export function draw(g: CanvasRenderingContext2D, t: number, font: string) {
+export function draw(g: CanvasRenderingContext2D, t: number) {
   const rect = (x: number, y: number, w: number, h: number, color: string) => {
     g.fillStyle = color;
     g.fillRect(Math.round(x), Math.round(y), w, h);
@@ -176,14 +187,6 @@ export function draw(g: CanvasRenderingContext2D, t: number, font: string) {
     if (Math.floor(t * 4) % 2) dots(ALERT, 132, 96, "#ffb547");
   }
 
-  if (two && t < 6.6) {
-    rect(62, 22, 38, 14, "#f4e9c1");
-    rect(100, 29, 3, 2, "#f4e9c1");
-    g.fillStyle = "#3a2a10";
-    g.font = `10px ${font}`;
-    g.fillText("にゃー", 66, 33);
-  }
-
   /* 暗がり。机の明かりと開いたドアだけが明るい */
   g.fillStyle = "rgba(4,6,16,.42)";
   g.beginPath();
@@ -198,6 +201,13 @@ export function draw(g: CanvasRenderingContext2D, t: number, font: string) {
     rect(156, 58, 2, 2, "#fff");
   }
   if (two) rect(91, 55, 2, 2, blink ? "#ff5d5d" : "#7a2e3a");
+
+  /* 猫の吹き出し。暗がりに沈まないように後で描く */
+  if (two && t < 6.6) {
+    rect(64, 22, 36, 14, "#f4e9c1");
+    rect(100, 29, 3, 2, "#f4e9c1");
+    dots(MEOW, 70, 25, "#3a2a10");
+  }
 
   /* ドアから机へ向かう足あと */
   const steps = Math.max(0, Math.floor((t - 6.6) * 3.5));

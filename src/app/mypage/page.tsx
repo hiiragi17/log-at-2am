@@ -28,7 +28,7 @@ export default async function Page() {
   return (
     <main className={styles.start}>
       {user && <SyncProfile owner={user.userId} profile={saved} />}
-      <MyPage nights={nights} email={user?.email ?? null} />
+      <MyPage nights={nights} />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Verdict } from "./judge";
 import { clock, score, type DutyState } from "./dutyState";
+import { NightScene } from "./NightScene";
 import styles from "./night.module.css";
 
 /** 記録できていない時だけ */
@@ -35,6 +36,7 @@ export function Result({ clear, state, unsaved, onAgain }: Props) {
   const { points, rank } = score(state.minutes, clear.par);
   return (
     <main className={styles.night}>
+      <NightScene dawn found wrong={0} />
       <h1>復旧！　夜が明けました</h1>
       {unsaved && <UnsavedAlert {...unsaved} />}
       <p className={styles.rank}>

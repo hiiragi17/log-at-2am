@@ -77,27 +77,31 @@ export function StoryPlayer({ story, done, skip }: Props) {
       <div className={last ? undefined : styles.tap} onClick={last ? undefined : () => setIndex(index + 1)}>
         <Stage scene={scene} looks={looks} speaker={actor} />
 
-        <div aria-live="polite" className={styles.scene}>
-          {who && "mood" in line ? (
-            <div key={index} className={line.who === "you" ? `${styles.say} ${styles.mine}` : styles.say}>
-              <Portrait look={who.look} mood={line.mood} label={who.name} />
-              <p>
-                <b>{who.name}</b>
-                {text}
-              </p>
+        <div className={styles.scene}>
+          {/* ▼ は吹き出しの右下に重ねる。行が変わっても残るので、フォーカスが外れない */}
+          <div className={styles.balloon}>
+            <div aria-live="polite">
+              {who && "mood" in line ? (
+                <div key={index} className={line.who === "you" ? `${styles.say} ${styles.mine}` : styles.say}>
+                  <Portrait look={who.look} mood={line.mood} label={who.name} />
+                  <p>
+                    <b>{who.name}</b>
+                    {text}
+                  </p>
+                </div>
+              ) : (
+                <p key={index} className={styles[line.who]}>
+                  {text}
+                </p>
+              )}
             </div>
-          ) : (
-            <p key={index} className={styles[line.who]}>
-              {text}
-            </p>
-          )}
+            {!last && (
+              <button type="button" className={line.who === "you" ? `${styles.more} ${styles.moreMine}` : styles.more} aria-label="つづき">
+                ▼
+              </button>
+            )}
+          </div>
         </div>
-
-        {!last && (
-          <button type="button" className={styles.more} aria-label="つづき">
-            ▼
-          </button>
-        )}
       </div>
 
       <div className={styles.bottom}>

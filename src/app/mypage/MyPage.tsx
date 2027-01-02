@@ -83,24 +83,33 @@ export function MyPage({ nights, owner = "local" }: { nights: NightCard[]; owner
       <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         <ul className={styles.rows}>
           {tab === "duty" ? (
-            nights.map((n) => (
-              <li key={n.night}>
-                {n.open ? (
-                  <Link href={n.night === 1 ? "/night" : `/night?n=${n.night}`}>
-                    <span>
-                      {n.no}「{n.title}」
-                    </span>
-                    <Status owner={owner} night={n.night} cleared={n.cleared} />
-                  </Link>
-                ) : (
-                  // まだ開いていない夜は、題名を出さない
-                  <p>
-                    <span>{n.no}「？？？」</span>
-                    <small>前の夜を直すと開きます</small>
-                  </p>
-                )}
+            <>
+              {/* 当直の前の練習。何度でもできる */}
+              <li>
+                <Link href="/training">
+                  <span>先輩との研修</span>
+                  <small>練習</small>
+                </Link>
               </li>
-            ))
+              {nights.map((n) => (
+                <li key={n.night}>
+                  {n.open ? (
+                    <Link href={n.night === 1 ? "/night" : `/night?n=${n.night}`}>
+                      <span>
+                        {n.no}「{n.title}」
+                      </span>
+                      <Status owner={owner} night={n.night} cleared={n.cleared} />
+                    </Link>
+                  ) : (
+                    // まだ開いていない夜は、題名を出さない
+                    <p>
+                      <span>{n.no}「？？？」</span>
+                      <small>前の夜を直すと開きます</small>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </>
           ) : (
             <>
               <li>

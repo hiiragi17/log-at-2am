@@ -22,6 +22,7 @@ const href = (name: string | RegExp) => screen.getByRole("link", { name }).getAt
 test("当直とふりかえりをタブで切り替え、設定は歯車から開く", () => {
   render(<MyPage nights={[night(1), night(2, { open: false })]} />);
   expect(href(/第1夜.*当直へ/)).toBe("/night");
+  expect(href(/先輩との研修/)).toBe("/training");
   // まだ開いていない夜は、題名もリンクも出さない
   expect(screen.queryByRole("link", { name: /第2夜/ })).toBeNull();
   expect(screen.queryByText(/見本の題名2/)).toBeNull();

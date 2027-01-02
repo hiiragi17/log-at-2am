@@ -11,14 +11,15 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   await requireUser();
+  const review = (await searchParams).from === "mypage";
   return (
     <main className={styles.prologue}>
       <p>
-        <Link href="/start">← 戻る</Link>
+        <Link href={review ? "/mypage" : "/start"}>← 戻る</Link>
       </p>
-      <Prologue story={await loadPrologue()} />
+      <Prologue story={await loadPrologue()} review={review} />
     </main>
   );
 }

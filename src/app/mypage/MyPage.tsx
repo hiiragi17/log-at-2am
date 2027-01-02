@@ -113,7 +113,7 @@ export function MyPage({ nights, owner = "local" }: { nights: NightCard[]; owner
           ) : (
             <>
               <li>
-                <Link href="/prologue">
+                <Link href="/prologue?from=mypage">
                   <span>プロローグ「はじめての当直」</span>
                 </Link>
               </li>

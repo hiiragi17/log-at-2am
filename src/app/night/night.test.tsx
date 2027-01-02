@@ -53,6 +53,15 @@ test("開き直しても時間は進まない", async () => {
   expect(time()).toBe("02:02");
 });
 
+test("夜の前の会話と調査中で、曲が変わる", async () => {
+  const music = vi.spyOn(sound, "music");
+  render(await NightPage({ searchParams: Promise.resolve({}) }));
+  expect(music.mock.calls.at(-1)).toEqual(["story"]);
+  skipTalk();
+  expect(music.mock.calls.at(-1)).toEqual(["tense"]);
+  music.mockRestore();
+});
+
 test("手がかりの音は、書き留めた時だけ鳴る", async () => {
   const sfx = vi.spyOn(sound, "sfx");
   render(await NightPage({ searchParams: Promise.resolve({}) }));

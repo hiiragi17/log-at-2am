@@ -48,8 +48,8 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
   const games = [...(night.study ?? []), ...(second?.study ?? [])];
   const added = found.map((id) => items.find((i) => i.id === id)?.name).join("、");
 
-  // 調査中は緊迫した曲、夜の前と予習は静かな曲、直した後は夜明けの曲
-  const track = clear ? "dawn" : briefed && !study ? "tense" : "night";
+  // 夜の前後の会話は物語の曲、予習は静かな曲、調査中は緊迫した曲、結果は夜明けの曲
+  const track = clear ? (debriefed ? "dawn" : "story") : !briefed ? "story" : study ? "night" : "tense";
   useEffect(() => music(track), [track]);
 
   // メモに書き留めた時だけ鳴らす (閉じた時や、調べ済みを開き直した時は鳴らさない)。調べ先が増えた時は、違う音にする

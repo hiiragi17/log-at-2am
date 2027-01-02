@@ -12,7 +12,7 @@ export function SoundToggle() {
   const path = usePathname();
 
   useEffect(() => {
-    if (path !== "/night") music("title");
+    if (path !== "/night") music(path === "/prologue" ? "story" : "title");
   }, [path]);
 
   useEffect(() => {

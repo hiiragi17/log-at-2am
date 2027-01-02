@@ -30,9 +30,10 @@ type Props = {
   state: DutyState;
   unsaved: Unsaved | null;
   onAgain: () => void;
+  next?: number | null;
 };
 
-export function Result({ clear, state, unsaved, onAgain }: Props) {
+export function Result({ clear, state, unsaved, onAgain, next = null }: Props) {
   const { points, rank } = score(state.minutes, clear.par);
   return (
     <main className={styles.night}>
@@ -71,9 +72,15 @@ export function Result({ clear, state, unsaved, onAgain }: Props) {
           </li>
         ))}
       </ul>
+      {/* 記録できていないと次の夜は開かないので、その間は出さない */}
+      {next !== null && !unsaved && (
+        <Link href={`/night?n=${next}`} className={styles.next}>
+          次の夜へ
+        </Link>
+      )}
       <div className={styles.actions}>
         <Link href="/mypage">マイページへ</Link>
-        <button type="button" onClick={onAgain}>
+        <button type="button" className={next !== null && !unsaved ? styles.ghost : undefined} onClick={onAgain}>
           もう一度この夜を遊ぶ
         </button>
       </div>

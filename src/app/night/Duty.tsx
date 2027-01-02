@@ -17,7 +17,15 @@ import { Result, UnsavedAlert } from "./Result";
 type Stage2 = Extract<Verdict, { kind: "fixed" }>["stage2"];
 type Clear = Extract<Verdict, { kind: "cleared" }>["clear"];
 
-export function Duty({ no, night, version }: { no: number; night: NightPublic; version: string }) {
+type Props = {
+  no: number;
+  night: NightPublic;
+  version: string;
+  /** 次の夜の番号。まだ無ければ null */
+  next?: number | null;
+};
+
+export function Duty({ no, night, version, next = null }: Props) {
   const [state, setState] = useState(start);
   /** 夜の前の会話を見終わったか。遊び直す時は、もう出さない */
   const [briefed, setBriefed] = useState(false);
@@ -168,7 +176,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
         />
       );
     }
-    return <Result clear={clear} state={state} unsaved={save} onAgain={reset} />;
+    return <Result clear={clear} state={state} unsaved={save} next={next} onAgain={reset} />;
   }
 
   return (

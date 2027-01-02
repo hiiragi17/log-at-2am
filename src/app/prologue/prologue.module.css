@@ -151,6 +151,11 @@
   box-shadow: none;
 }
 
+/* 紙の上では、黄色だと見えないので、紙の文字と同じ色にする */
+.prologue button.moreOnPaper {
+  color: #3a2a10;
+}
+
 /* 自分のせりふは顔が右にあるので、その分だけ内側に寄せる */
 .prologue button.moreMine {
   right: 108px;

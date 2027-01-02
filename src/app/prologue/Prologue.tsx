@@ -103,7 +103,7 @@ export function StoryPlayer({ story, done, skip }: Props) {
               )}
             </div>
             {!last && (
-              <button type="button" className={line.who === "you" ? `${styles.more} ${styles.moreMine}` : styles.more} aria-label="つづき">
+              <button type="button" className={[styles.more, line.who === "you" && styles.moreMine, line.who === "paper" && styles.moreOnPaper].filter(Boolean).join(" ")} aria-label="つづき">
                 ▼
               </button>
             )}

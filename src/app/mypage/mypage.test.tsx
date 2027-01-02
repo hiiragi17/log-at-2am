@@ -39,6 +39,10 @@ test("クリアした夜は、そう出る", () => {
   render(<MyPage nights={[night(1, { cleared: true }), night(2)]} />);
   expect(screen.getByRole("link", { name: /第1夜.*復旧ずみ/ })).toBeTruthy();
   expect(href(/第2夜/)).toBe("/night?n=2");
+  // ふりかえるには、復旧した夜の物語だけが並ぶ
+  fireEvent.click(screen.getByRole("tab", { name: "ふりかえる" }));
+  expect(href(/第1夜.*の物語/)).toBe("/replay?n=1");
+  expect(screen.queryByRole("link", { name: /第2夜.*の物語/ })).toBeNull();
 });
 
 test("タブは左右キーで移れて、Tab キーで止まるのは選んでいる1つだけ", () => {

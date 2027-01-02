@@ -33,12 +33,18 @@ test("名前と顔を出しながら1つずつ進み、最後は研修へ", asyn
   next();
   expect(screen.getByRole("img", { name: "$&みほん" })).toBeTruthy();
 
-  fireEvent.click(screen.getByRole("button", { name: "戻る" }));
+  fireEvent.click(screen.getByRole("button", { name: "1行戻る" }));
   expect(screen.getByRole("img", { name: "先輩" })).toBeTruthy();
 
   for (let i = 1; i < story.lines.length - 1; i++) next();
   expect(screen.queryByRole("button", { name: "つづき" })).toBeNull();
   expect(screen.getByRole("link", { name: "先輩と練習する" }).getAttribute("href")).toBe("/training");
+});
+
+test("絵や吹き出しをタップしても進む", async () => {
+  render(<Prologue story={await loadPrologue()} />);
+  fireEvent.click(screen.getByText("ここは見本の地の文です。"));
+  expect(screen.getByText("2 / 6")).toBeTruthy();
 });
 
 test("名前がなければ「新人」と呼び、途中で飛ばせる", async () => {

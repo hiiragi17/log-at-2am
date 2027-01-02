@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { draw, height, WIDTH, type Queue } from "./queue";
+import { draw, hasLine, height, WIDTH, type Queue } from "./queue";
 import styles from "./study.module.css";
 
 export function QueuePicture(queue: Queue) {
@@ -26,7 +26,11 @@ export function QueuePicture(queue: Queue) {
     <>
       <canvas ref={canvas} className={styles.queue} width={WIDTH} height={height(staff)} role="img" aria-label={label} />
       <p className={styles.legend}>
-        {opened ? "緑：すぐ使えた　黄：待った　赤：エラー　数字：待った秒数" : "赤い線より後ろに並ぶと、エラーになります"}
+        {opened
+          ? "緑：すぐ使えた　黄：待った　赤：エラー　数字：待った秒数"
+          : hasLine(queue)
+            ? "赤い線より後ろに並ぶと、エラーになります"
+            : "店を開けて、確かめてみましょう"}
       </p>
     </>
   );

@@ -32,7 +32,10 @@ test("3つの予習を順に解くと終わる", () => {
   expect(screen.getByRole("img", { name: "すぐ使えた店員1人、待った店員0人、エラーの店員2人。内訳は0秒待ち1人、4秒待ち1人、8秒待ち1人" })).toBeTruthy();
   expect(done()).toBeNull();
   press("窓口を増やす");
+  expect(screen.getByText(/赤い線より後ろ/)).toBeTruthy();
   press("窓口を増やす");
+  // 全員が待ちきれる数では線を引かないので、線の案内も出さない
+  expect(screen.queryByText(/赤い線/)).toBeNull();
   press("店を開ける");
   // 正解したあとは、値を変えられない
   expect(disabled("窓口を減らす", "窓口を増やす", "店を開ける")).toEqual([true, true, true]);

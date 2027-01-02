@@ -17,13 +17,18 @@ export type Queue = {
   opened: boolean;
 };
 
+/** 待ちきれる段の数。これより後ろに並ぶ店員がいる時だけ、線を引く */
+const limit = ({ use, wait }: Queue) => Math.floor(wait / use) + 1;
+export const hasLine = (queue: Queue) => limit(queue) < Math.ceil(queue.staff / queue.windows);
+
 export const height = (staff: number) => TOP + staff * ROW + 2;
 
 const DIGITS = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001", "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"];
 const HAIR = ["#3b2f2f", "#6b4a2b", "#22263a", "#c8893a"];
 const SHIRT = { idle: "#9eaaca", free: "#6fd8b6", waited: "#ffd166", error: "#ff7a72" };
 
-export function draw(g: CanvasRenderingContext2D, { staff, windows, max, use, wait, opened }: Queue) {
+export function draw(g: CanvasRenderingContext2D, queue: Queue) {
+  const { staff, windows, max, use, wait, opened } = queue;
   const rect = (x: number, y: number, w: number, h: number, color: string) => {
     g.fillStyle = color;
     g.fillRect(Math.round(x), Math.round(y), w, h);
@@ -57,9 +62,8 @@ export function draw(g: CanvasRenderingContext2D, { staff, windows, max, use, wa
   }
 
   // この線より後ろに並ぶと、エラーになる
-  const limit = Math.floor(wait / use) + 1;
-  if (limit < Math.ceil(staff / windows)) {
-    for (let x = GUTTER; x < WIDTH; x += 6) rect(x, TOP + limit * ROW - 2, 3, 1, "#ff7a72");
+  if (hasLine(queue)) {
+    for (let x = GUTTER; x < WIDTH; x += 6) rect(x, TOP + limit(queue) * ROW - 2, 3, 1, "#ff7a72");
   }
 
   for (let i = 0; i < staff; i++) {

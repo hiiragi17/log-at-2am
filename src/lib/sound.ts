@@ -1,5 +1,5 @@
 /*
- * 曲と効果音。音声ファイルは使わず、Web Audio でその場で合成する。曲と高さは mock/index.html と同じ。
+ * 曲と効果音。音声ファイルは使わず、Web Audio でその場で合成する。効果音と当直の曲は mock/index.html と同じ。
  * ブラウザは、タップやキー操作の前には音を出せないので、操作のたびに wake() を呼ぶ。
  */
 
@@ -9,8 +9,16 @@ export const defaultSound: SoundSettings = { on: true, music: 2, sfx: 2 };
 const KEY = "sound";
 
 type Track = { bpm: number; hat?: boolean; kick?: boolean; lead: number[]; bass: number[] };
-/* 8分音符で32こま。数字は音の高さ、0は休み。story は見本に無い、物語の場面の曲 */
+/* 8分音符で32こま。数字は音の高さ、0は休み。opening、training、story は見本に無い曲 */
 const TRACKS = {
+ // 最初の画面。心臓のような低い音の上で、少しずつせり上がる
+ opening:{bpm:76,kick:true,
+  lead:[0,0,0,0,62,0,0,0,63,0,0,0,0,0,0,0,65,0,0,0,68,0,0,0,69,0,0,0,74,0,73,0],
+  bass:[38,0,38,0,38,0,38,0,39,0,39,0,38,0,38,0,38,0,38,0,41,0,41,0,44,0,44,0,43,0,37,0]},
+ // 研修。ゆっくり落ち着いて考えられる曲
+ training:{bpm:88,
+  lead:[72,0,0,76,0,0,79,0,0,0,76,0,74,0,0,0,69,0,0,72,0,0,76,0,0,0,74,0,67,0,0,0],
+  bass:[48,0,0,0,55,0,0,0,52,0,0,0,55,0,0,0,45,0,0,0,52,0,0,0,43,0,0,0,50,0,0,0]},
  story:{bpm:72,
   lead:[69,0,0,0,76,0,0,0,75,0,0,0,0,0,0,0,69,0,0,0,77,0,76,0,72,0,0,0,68,0,0,0],
   bass:[45,0,0,0,0,0,52,0,0,0,0,0,51,0,0,0,41,0,0,0,0,0,48,0,40,0,0,0,0,0,47,0]},
@@ -55,7 +63,7 @@ let cache: SoundSettings | undefined;
 let ctx: AudioContext | null = null;
 let musicOut: GainNode;
 let sfxOut: GainNode;
-let track: TrackName = "title";
+let track: TrackName = "opening";
 let step = 0;
 let next = 0;
 

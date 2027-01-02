@@ -2,7 +2,16 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { defaultSound, getSound, music, pause, setSound, sfx, subscribeSound, wake } from "./sound";
+import { defaultSound, getSound, music, pause, setSound, sfx, subscribeSound, wake, type TrackName } from "./sound";
+
+/* 画面ごとの曲。ここに無い画面 (マイページや設定) は title */
+const PAGE_TRACKS: Record<string, TrackName> = {
+  "/": "opening",
+  "/start": "opening",
+  "/prologue": "story",
+  "/replay": "story",
+  "/training": "training",
+};
 
 export const useSound = () => useSyncExternalStore(subscribeSound, getSound, () => defaultSound);
 
@@ -12,7 +21,7 @@ export function SoundToggle() {
   const path = usePathname();
 
   useEffect(() => {
-    if (path !== "/night") music(path === "/prologue" ? "story" : "title");
+    if (path !== "/night") music(PAGE_TRACKS[path] ?? "title");
   }, [path]);
 
   useEffect(() => {

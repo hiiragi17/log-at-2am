@@ -27,6 +27,10 @@
   text-align: center;
 }
 
+.log {
+  margin-top: 10px;
+}
+
 .queue {
   display: block;
   width: 100%;

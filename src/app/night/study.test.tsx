@@ -42,12 +42,15 @@ test("3つの予習を順に解くと終わる", () => {
   press("次の予習へ");
 
   press("見本の行A");
+  expect(screen.getByRole("img", { name: /1行目を調べて、違いました/ })).toBeTruthy();
   expect(screen.getByText("見本の外れ")).toBeTruthy();
   expect(done()).toBeNull();
   press("見本の行B");
   press("次の予習へ");
 
+  expect(screen.getByRole("img", { name: "数A4つ分のまとまりに、点が3個ずつ" })).toBeTruthy();
   press("確かめる");
+  expect(screen.getByRole("img", { name: /5個があふれています/ })).toBeTruthy();
   expect(screen.getByText(/上限の7を超えています/)).toBeTruthy();
   expect(done()).toBeNull();
   press("数Aを減らす");

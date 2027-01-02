@@ -1,3 +1,4 @@
+import { loadSavedProfile } from "@/lib/records";
 import { readClaims } from "@/lib/supabase/claims";
 import { createClient } from "@/lib/supabase/server";
 import { NightScene } from "./title/NightScene";
@@ -14,6 +15,9 @@ export default async function Home({ searchParams }: Props) {
   const { login, logout } = await searchParams;
 
   const signedIn = Boolean(claims);
+  // ログインが未設定の環境では分からないので、両方出す。読めなかった時も、続きへの道は残す
+  const saved =
+    !supabase || (claims ? await loadSavedProfile({ supabase, userId: claims.sub, email: "" }).then(Boolean, () => true) : false);
   const message = !supabase
     ? ""
     : login === "failed"
@@ -33,8 +37,14 @@ export default async function Home({ searchParams }: Props) {
       </h1>
       <NightScene />
       {message && <p role="alert">{message}</p>}
-      <TitleMenu login={Boolean(supabase) && !signedIn} />
-      {supabase && !signedIn && <p className={styles.note}>はじめる時に、Google でログインします。</p>}
+      <TitleMenu login={Boolean(supabase) && !signedIn} saved={saved} />
+      {supabase && !signedIn && (
+        <p className={styles.note}>
+          Google でログインします。
+          <br />
+          遊んだことがある人は、続きから遊べます。
+        </p>
+      )}
     </main>
   );
 }

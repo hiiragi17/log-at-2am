@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { music, sfx } from "@/lib/sound";
 import type { NightPublic } from "@/nights/schema";
 import { askHint, submitAnswer } from "./actions";
 import { Diagnose, noPicks, type Picks } from "./Diagnose";
@@ -17,7 +18,15 @@ import { Result, UnsavedAlert } from "./Result";
 type Stage2 = Extract<Verdict, { kind: "fixed" }>["stage2"];
 type Clear = Extract<Verdict, { kind: "cleared" }>["clear"];
 
-export function Duty({ no, night, version }: { no: number; night: NightPublic; version: string }) {
+type Props = {
+  no: number;
+  night: NightPublic;
+  version: string;
+  /** 次の夜の番号。まだ無ければ null */
+  next?: number | null;
+};
+
+export function Duty({ no, night, version, next = null }: Props) {
   const [state, setState] = useState(start);
   /** 夜の前の会話を見終わったか。遊び直す時は、もう出さない */
   const [briefed, setBriefed] = useState(false);
@@ -46,6 +55,17 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
   const now = { ...night, causes: second?.causes ?? night.causes, fixes: second?.fixes ?? night.fixes };
   const games = [...(night.study ?? []), ...(second?.study ?? [])];
   const added = found.map((id) => items.find((i) => i.id === id)?.name).join("、");
+
+  // 夜の前後の会話は物語の曲、予習は静かな曲、調査中は緊迫した曲、結果は夜明けの曲
+  const track = clear ? (debriefed ? "dawn" : "story") : !briefed ? "story" : study ? "night" : "tense";
+  useEffect(() => music(track), [track]);
+
+  // メモに書き留めた時だけ鳴らす (閉じた時や、調べ済みを開き直した時は鳴らさない)。調べ先が増えた時は、違う音にする
+  const look = (id: string) => {
+    const opened = toggleItem(items, state, id);
+    if (opened.memos !== state.memos) sfx(opened.found.length > 0 ? "found" : "get");
+    setState(opened);
+  };
 
   const reset = () => {
     setState(start);
@@ -84,6 +104,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
       if (verdict.kind === "stale") {
         setStale(true);
       } else if (verdict.kind === "miss") {
+        sfx("wrong");
         setState(miss);
         setFirstStep(verdict.step === "cause" ? 0 : 1);
         setFeedback({
@@ -92,6 +113,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
         });
         setView("diagnose");
       } else if (verdict.kind === "weak") {
+        sfx("weak");
         setState(weak);
         setFirstStep(2);
         setFeedback({ title: "裏づけがもう1つ必要です (+3分)", why: verdict.why });
@@ -101,6 +123,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
         setFirstStep(0);
         setFeedback(null);
         setHint("");
+        sfx(verdict.kind === "fixed" ? "alarm" : "clear");
         if (verdict.kind === "fixed") {
           setSecond(verdict.stage2);
           setState((s) => advance(s, verdict.stage2.items));
@@ -132,6 +155,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
       // 同じヒントをもう一度聞いても、時間は進まない
       if (text === hint) return;
       setHint(text);
+      sfx("ring");
       setState(called);
       window.scrollTo?.(0, 0);
     });
@@ -168,7 +192,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
         />
       );
     }
-    return <Result clear={clear} state={state} unsaved={save} onAgain={reset} />;
+    return <Result clear={clear} state={state} unsaved={save} next={next} onAgain={reset} />;
   }
 
   return (
@@ -205,7 +229,10 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
           night={now}
           memos={memos}
           picks={picks}
-          onPick={setPicks}
+          onPick={(next) => {
+            sfx("pick");
+            setPicks(next);
+          }}
           firstStep={firstStep}
           feedback={feedback}
           sending={sending}
@@ -267,7 +294,7 @@ export function Duty({ no, night, version }: { no: number; night: NightPublic; v
                 {shown.length === 0 && <p className={styles.empty}>調べ先は、手がかりを調べると増えることがあります。</p>}
                 {shown.map((i) => (
                   <div key={i.id} className={styles.item}>
-                    <button type="button" aria-expanded={open === i.id} onClick={() => setState(toggleItem(items, state, i.id))}>
+                    <button type="button" aria-expanded={open === i.id} onClick={() => look(i.id)}>
                       <span className={styles.label}>
                         {i.name}
                         <small>{i.desc}</small>

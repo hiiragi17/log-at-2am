@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { voice } from "@/lib/sound";
 import { defaultProfile, getProfile, cutName, subscribeProfile } from "@/lib/profile";
 import type { Story } from "@/story/schema";
 import { CAST, myLook } from "./cast";
@@ -35,6 +36,12 @@ export function StoryPlayer({ story, done, skip }: Props) {
     "{call}": myName ? `${myName}、` : "",
   };
   const text = line.text.replace(/\{(?:name|you|call)\}/g, (key) => names[key]!);
+
+  // 話し手が変わるたびに、声を鳴らす
+  const talker = line.who === "paper" ? "paper" : "mood" in line ? line.who : null;
+  useEffect(() => {
+    if (talker) voice(talker);
+  }, [index, talker]);
 
   const speaker = () => {
     if (!("mood" in line)) return null;
@@ -73,40 +80,47 @@ export function StoryPlayer({ story, done, skip }: Props) {
         {index + 1} / {story.lines.length}
       </p>
 
-      <Stage scene={scene} looks={looks} speaker={actor} />
+      {/* 絵か吹き出しのタップで進む。▼ はキーボードと読み上げ用も兼ねていて、押すとここへ伝わる */}
+      <div className={last ? undefined : styles.tap} onClick={last ? undefined : () => setIndex(index + 1)}>
+        <Stage scene={scene} looks={looks} speaker={actor} />
 
-      <div aria-live="polite" className={styles.scene}>
-        {who && "mood" in line ? (
-          <div key={index} className={line.who === "you" ? `${styles.say} ${styles.mine}` : styles.say}>
-            <Portrait look={who.look} mood={line.mood} label={who.name} />
-            <p>
-              <b>{who.name}</b>
-              {text}
-            </p>
+        <div className={styles.scene}>
+          {/* ▼ は吹き出しの右下に重ねる。行が変わっても残るので、フォーカスが外れない */}
+          <div className={styles.balloon}>
+            <div aria-live="polite">
+              {who && "mood" in line ? (
+                <div key={index} className={line.who === "you" ? `${styles.say} ${styles.mine}` : styles.say}>
+                  <Portrait look={who.look} mood={line.mood} label={who.name} />
+                  <p>
+                    <b>{who.name}</b>
+                    {text}
+                  </p>
+                </div>
+              ) : (
+                <p key={index} className={styles[line.who]}>
+                  {text}
+                </p>
+              )}
+            </div>
+            {!last && (
+              <button type="button" className={[styles.more, line.who === "you" && styles.moreMine, line.who === "paper" && styles.moreOnPaper].filter(Boolean).join(" ")} aria-label="つづき">
+                ▼
+              </button>
+            )}
           </div>
-        ) : (
-          <p key={index} className={styles[line.who]}>
-            {text}
-          </p>
-        )}
+        </div>
       </div>
 
       <div className={styles.bottom}>
-        <div className={styles.actions}>
+        {last && <div className={styles.actions}>{done}</div>}
+        <div className={styles.sub}>
           {index > 0 && (
-            <button type="button" className={styles.back} onClick={() => setIndex(index - 1)}>
-              戻る
+            <button type="button" className={styles.skipButton} onClick={() => setIndex(index - 1)}>
+              1行戻る
             </button>
           )}
-          {last ? (
-            done
-          ) : (
-            <button type="button" className={styles.next} onClick={() => setIndex(index + 1)}>
-              つづき
-            </button>
-          )}
+          {!last && <span className={styles.skip}>{skip}</span>}
         </div>
-        {!last && <p className={styles.skip}>{skip}</p>}
       </div>
     </>
   );

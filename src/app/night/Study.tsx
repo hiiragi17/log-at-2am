@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { sfx } from "@/lib/sound";
 import type { Game } from "@/nights/schema";
 import night from "./night.module.css";
 import { QueuePicture } from "./QueuePicture";
 import styles from "./study.module.css";
+import { LinesPicture, MultiplyPicture } from "./StudyPictures";
 
 type Of<T extends Game["type"]> = Extract<Game, { type: T }>;
 type Play<T extends Game["type"]> = { game: Of<T>; onClear: () => void };
@@ -44,6 +46,7 @@ function WindowGame({ game, onClear }: Play<"window">) {
         onClick={() => {
           setOpened(true);
           if (errors === 0) onClear();
+          else sfx("miss");
         }}
       >
         店を開ける
@@ -66,6 +69,13 @@ function LinesGame({ game, onClear }: Play<"lines">) {
       <p>
         原因を言っている行をタップしてください。({index + 1} / {game.rounds.length})
       </p>
+      <LinesPicture
+        lengths={round.lines.map((line) => line.length)}
+        picked={picked}
+        right={right}
+        round={index}
+        rounds={game.rounds.length}
+      />
       <div className={styles.log}>
         {round.lines.map((line, i) => (
           <button
@@ -75,7 +85,10 @@ function LinesGame({ game, onClear }: Play<"lines">) {
             disabled={right}
             onClick={() => {
               setPicked(i);
-              if (i === round.answer && last) onClear();
+              // 最後の問題の正解は、onClear が鳴らす
+              if (i !== round.answer) sfx("miss");
+              else if (last) onClear();
+              else sfx("right");
             }}
           >
             {line}
@@ -128,6 +141,7 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
           )}
         </div>
       ))}
+      <MultiplyPicture name={game.factors[0]!.label} values={values} limit={game.limit} checked={checked} />
       <p className={styles.formula}>
         {values.join(" × ")} = {checked ? total : "？"}
       </p>
@@ -137,6 +151,7 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
         onClick={() => {
           setChecked(true);
           if (total <= game.limit) onClear();
+          else sfx("miss");
         }}
       >
         確かめる
@@ -168,7 +183,14 @@ export function Study({ games, onDone }: { games: Game[]; onDone: () => void }) 
         {game.title}
       </h1>
       <p className={styles.say}>先輩「{game.say}」</p>
-      <Play key={index} game={game} onClear={() => setCleared(true)} />
+      <Play
+        key={index}
+        game={game}
+        onClear={() => {
+          sfx("right");
+          setCleared(true);
+        }}
+      />
       {cleared && (
         <div role="status" className={styles.learned}>
           <strong>できた！</strong>

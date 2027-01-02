@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import samplePublic from "@/nights/sample/public.json";
 import { parseNight } from "@/nights/parse";
+import * as sound from "@/lib/sound";
 import sampleSecret from "@/nights/sample/secret.json";
 import { Duty } from "./Duty";
 import { clock } from "./dutyState";
@@ -50,6 +51,29 @@ test("開き直しても時間は進まない", async () => {
   expect(screen.queryByRole("img")).toBeNull();
   open(/見本のグラフ/);
   expect(time()).toBe("02:02");
+});
+
+test("夜の前の会話と調査中で、曲が変わる", async () => {
+  const music = vi.spyOn(sound, "music");
+  render(await NightPage({ searchParams: Promise.resolve({}) }));
+  expect(music.mock.calls.at(-1)).toEqual(["story"]);
+  skipTalk();
+  expect(music.mock.calls.at(-1)).toEqual(["tense"]);
+  music.mockRestore();
+});
+
+test("手がかりの音は、書き留めた時だけ鳴る", async () => {
+  const sfx = vi.spyOn(sound, "sfx");
+  render(await NightPage({ searchParams: Promise.resolve({}) }));
+  skipTalk();
+  open(/見本の手がかり1/);
+  expect(sfx.mock.calls).toEqual([["found"]]);
+  open(/見本の手がかり1/); // 閉じる
+  open(/見本の手がかり1/); // 開き直す
+  expect(sfx).toHaveBeenCalledTimes(1);
+  open(/見本の手がかり2/);
+  expect(sfx.mock.calls.at(-1)).toEqual(["get"]);
+  sfx.mockRestore();
 });
 
 test("調べた内容はメモに残り、戻っても進み具合は変わらない", async () => {

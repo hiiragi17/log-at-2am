@@ -34,6 +34,22 @@ button {
 }
 
 footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   margin-top: 48px;
   font-size: 13px;
+}
+
+footer .sound {
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid currentcolor;
+  border-radius: 8px;
+  cursor: pointer;
 }

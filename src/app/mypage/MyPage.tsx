@@ -98,6 +98,17 @@ export function MyPage({ nights }: { nights: NightCard[] }) {
                   <span>先輩との研修</span>
                 </Link>
               </li>
+              {nights
+                .filter((n) => n.cleared)
+                .map((n) => (
+                  <li key={n.night}>
+                    <Link href={`/replay?n=${n.night}`}>
+                      <span>
+                        {n.no}「{n.title}」の物語
+                      </span>
+                    </Link>
+                  </li>
+                ))}
             </>
           )}
         </ul>

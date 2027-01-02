@@ -10,10 +10,13 @@ import { Terms } from "./Terms";
 import { LinesPicture, MultiplyPicture } from "./StudyPictures";
 
 type Of<T extends Game["type"]> = Extract<Game, { type: T }>;
-type Play<T extends Game["type"]> = { game: Of<T>; onClear: () => void };
+type Play<T extends Game["type"]> = { game: Of<T>; onClear: () => void; terms?: NightPublic["terms"] };
+
+/** 言葉の説明は、画面に出した文章の分だけ。まだ出していない問いや解説は入れない */
+const words = (...shown: string[]) => shown.join("\n");
 
 /** 窓口の数を決めて、店を開けてみる */
-function WindowGame({ game, onClear }: Play<"window">) {
+function WindowGame({ game, onClear, terms }: Play<"window">) {
   const [windows, setWindows] = useState(1);
   const [opened, setOpened] = useState(false);
   const waits = Array.from({ length: game.staff }, (_, i) => Math.floor(i / windows) * game.use);
@@ -30,6 +33,7 @@ function WindowGame({ game, onClear }: Play<"window">) {
       <p>
         店員{game.staff}人が同時に働きます。窓口を1回使うのに{game.use}秒。{game.wait}秒を超えて待つとエラーです。
       </p>
+      <Terms terms={terms} text={words(game.title, game.say)} />
       <div className={styles.stepper}>
         <span>窓口の数</span>
         <button type="button" aria-label="窓口を減らす" disabled={solved || windows <= 1} onClick={() => change(windows - 1)}>
@@ -58,7 +62,7 @@ function WindowGame({ game, onClear }: Play<"window">) {
 }
 
 /** 原因を言っている行をタップする */
-function LinesGame({ game, onClear }: Play<"lines">) {
+function LinesGame({ game, onClear, terms }: Play<"lines">) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const round = game.rounds[index]!;
@@ -70,6 +74,7 @@ function LinesGame({ game, onClear }: Play<"lines">) {
       <p>
         原因を言っている行をタップしてください。({index + 1} / {game.rounds.length})
       </p>
+      <Terms terms={terms} text={words(game.title, game.say, ...round.lines, picked === null ? "" : right ? round.why : round.miss)} />
       <LinesPicture
         lengths={round.lines.map((line) => line.length)}
         picked={picked}
@@ -113,7 +118,7 @@ function LinesGame({ game, onClear }: Play<"lines">) {
 }
 
 /** 掛け算の合計を、上限に収める */
-function MultiplyGame({ game, onClear }: Play<"multiply">) {
+function MultiplyGame({ game, onClear, terms }: Play<"multiply">) {
   const [values, setValues] = useState(game.factors.map((f) => f.start));
   const [checked, setChecked] = useState(false);
   const total = values.reduce((n, v) => n * v, 1);
@@ -126,6 +131,7 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
   return (
     <>
       <p>合計を上限の{game.limit}以下にしてください。</p>
+      <Terms terms={terms} text={words(game.title, game.say, ...game.factors.map((f) => f.label))} />
       {game.factors.map((f, i) => (
         <div key={f.label} className={styles.stepper}>
           <span>{f.label}</span>
@@ -162,10 +168,10 @@ function MultiplyGame({ game, onClear }: Play<"multiply">) {
   );
 }
 
-function Play({ game, onClear }: { game: Game; onClear: () => void }) {
-  if (game.type === "window") return <WindowGame game={game} onClear={onClear} />;
-  if (game.type === "lines") return <LinesGame game={game} onClear={onClear} />;
-  return <MultiplyGame game={game} onClear={onClear} />;
+function Play({ game, onClear, terms }: { game: Game; onClear: () => void; terms?: NightPublic["terms"] }) {
+  if (game.type === "window") return <WindowGame game={game} onClear={onClear} terms={terms} />;
+  if (game.type === "lines") return <LinesGame game={game} onClear={onClear} terms={terms} />;
+  return <MultiplyGame game={game} onClear={onClear} terms={terms} />;
 }
 
 /** 先輩との予習。時間は進まず、いつでも飛ばせる */
@@ -186,10 +192,10 @@ export function Study({ games, onDone, terms }: Props) {
         {game.title}
       </h1>
       <p className={styles.say}>先輩「{game.say}」</p>
-      <Terms key={`terms-${index}`} terms={terms} text={JSON.stringify(game)} />
       <Play
         key={index}
         game={game}
+        terms={terms}
         onClear={() => {
           sfx("right");
           setCleared(true);
@@ -199,6 +205,7 @@ export function Study({ games, onDone, terms }: Props) {
         <div role="status" className={styles.learned}>
           <strong>できた！</strong>
           <p>{game.learned}</p>
+          <Terms terms={terms} text={game.learned} />
           <button
             type="button"
             onClick={() => {

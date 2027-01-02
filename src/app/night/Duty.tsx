@@ -190,7 +190,8 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
   const visibleText = JSON.stringify([
     banner,
     night.map,
-    items.filter((i) => isVisible(i, seen)).map((i) => [i.name, i.desc, i.memo && seen.includes(i.id) ? [i.memo, i.body] : null]),
+    // 中身は、調べた後だけ。更新された所は、調べ直すまで入れない
+    items.filter((i) => isVisible(i, seen)).map((i) => [i.name, i.desc, isDone(state, i.id) ? [i.memo, i.body] : null]),
   ]);
 
   if (study) {
@@ -254,6 +255,7 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
         <Diagnose
           key={`${stage}-${state.wrong}-${minutes}`}
           night={now}
+          terms={night.terms}
           memos={memos}
           picks={picks}
           onPick={(next) => {
@@ -365,13 +367,13 @@ function Night({ no, night, version, next = null, saveKey }: Omit<Props, "owner"
         </section>
       )}
 
-      {view === "diagnose" && <Terms terms={night.terms} text={JSON.stringify([now.causes, now.fixes, memos])} />}
-
       {view === "look" && (state.seen.length > 0 || state.hints > 0) && (
         <p>
           <button
             type="button"
             className={styles.ghost}
+            // 返事を待つ間にやり直すと、古い返事がやり直した後に入る
+            disabled={sending}
             onClick={() => {
               if (!window.confirm("ここまでの調査を消して、この夜を最初からやり直しますか？")) return;
               reset();

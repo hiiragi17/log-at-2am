@@ -4,6 +4,8 @@ import samplePublic from "@/nights/sample/public.json";
 import sampleSecret from "@/nights/sample/secret.json";
 import { parseNight } from "@/nights/parse";
 import { Duty } from "./Duty";
+import { Study } from "./Study";
+import type { Game } from "@/nights/schema";
 
 const { night } = parseNight(samplePublic, sampleSecret);
 
@@ -64,4 +66,19 @@ test("言葉は、画面に出ているものだけ並び、タップで説明�
   expect(screen.queryByRole("button", { name: "xample" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "見本の手がかり1", expanded: false }));
   expect(screen.getByText("見本の説明")).toBeTruthy();
+});
+
+test("予習の言葉は、解説が出てから並ぶ", () => {
+  const terms = [{ word: "見本の解説", note: "見本の説明" }];
+  const game: Game = {
+    type: "lines",
+    title: "見本の予習",
+    say: "見本の前置き",
+    learned: "見本の覚えたこと",
+    rounds: [{ lines: ["見本の行A", "見本の行B"], answer: 1, why: "これは見本の解説", miss: "外れ" }],
+  };
+  render(<Study games={[game]} terms={terms} onDone={() => {}} />);
+  expect(screen.queryByRole("button", { name: "見本の解説" })).toBeNull();
+  click(/見本の行B/);
+  expect(screen.getAllByRole("button", { name: "見本の解説" }).length).toBeGreaterThan(0);
 });

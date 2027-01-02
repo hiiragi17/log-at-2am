@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { NightPublic } from "@/nights/schema";
 import type { Memo } from "./dutyState";
 import styles from "./night.module.css";
+import { Terms } from "./Terms";
 
 export type Picks = { cause: string; fix: string; evidence: string };
 export const noPicks: Picks = { cause: "", fix: "", evidence: "" };
@@ -23,9 +24,10 @@ type Props = {
   sending: boolean;
   onSubmit: () => void;
   onClose: () => void;
+  terms?: NightPublic["terms"];
 };
 
-export function Diagnose({ night, memos, picks, onPick, firstStep, feedback, sending, onSubmit, onClose }: Props) {
+export function Diagnose({ night, terms, memos, picks, onPick, firstStep, feedback, sending, onSubmit, onClose }: Props) {
   const [step, setStep] = useState(firstStep);
   const [key, title] = QUESTIONS[step]!;
   const choices = {
@@ -56,6 +58,8 @@ export function Diagnose({ night, memos, picks, onPick, firstStep, feedback, sen
           </label>
         ))}
       </fieldset>
+      {/* いま並んでいる選択肢の言葉だけ。次の問いの分は、先に出さない */}
+      <Terms key={step} terms={terms} text={choices.map((c) => c.label).join("\n")} />
       <div className={styles.actions}>
         {step > 0 && (
           <button type="button" className={styles.ghost} onClick={() => setStep(step - 1)}>

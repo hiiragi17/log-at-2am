@@ -17,8 +17,9 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_SECRET_KEY", "");
 });
 afterEach(() => {
-  localStorage.clear();
+  // 片付けの途中でも保存が走るので、消すのは片付けた後
   cleanup();
+  localStorage.clear();
   vi.unstubAllEnvs();
 });
 

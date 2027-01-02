@@ -32,7 +32,8 @@ test("当直とふりかえりをタブで切り替え、設定は歯車から�
 
   fireEvent.click(screen.getByRole("tab", { name: "ふりかえる" }));
   expect(href(/プロローグ/)).toBe("/prologue");
-  expect(href("先輩との研修")).toBe("/training");
+  // ふりかえるは物語だけ。研修は当直の方にある
+  expect(screen.queryByRole("link", { name: /研修/ })).toBeNull();
   expect(screen.queryByRole("link", { name: /第1夜/ })).toBeNull();
 });
 

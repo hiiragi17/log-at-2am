@@ -117,11 +117,6 @@ export function MyPage({ nights, owner = "local" }: { nights: NightCard[]; owner
                   <span>プロローグ「はじめての当直」</span>
                 </Link>
               </li>
-              <li>
-                <Link href="/training">
-                  <span>先輩との研修</span>
-                </Link>
-              </li>
               {nights
                 .filter((n) => n.cleared)
                 .map((n) => (
